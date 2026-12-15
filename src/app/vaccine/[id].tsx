@@ -13,14 +13,13 @@ import {
 } from '../../components/Wizard';
 import { addDays, addVaccine, todayISO, vaccineNames } from '../../lib/db';
 import { formatDate } from '../../lib/format';
-
-const COMMON = ['Şap', 'Çiçek', 'Enterotoksemi', 'Brusella', 'PPR', 'Mavi dil', 'İç parazit', 'Dış parazit'];
+import { useI18n } from '../../lib/i18n';
 
 const REPEATS = [
-  { value: '30', label: '1 ay sonra', days: 30 },
-  { value: '90', label: '3 ay sonra', days: 90 },
-  { value: '180', label: '6 ay sonra', days: 180 },
-  { value: '365', label: '1 yıl sonra', days: 365 },
+  { value: '30', label: 'vaccine.in1m', days: 30 },
+  { value: '90', label: 'vaccine.in3m', days: 90 },
+  { value: '180', label: 'vaccine.in6m', days: 180 },
+  { value: '365', label: 'vaccine.in1y', days: 365 },
 ] as const;
 
 type V = { name: string; date: string; next_due: string | null; repeat: string | null };
@@ -28,7 +27,13 @@ type V = { name: string; date: string; next_due: string | null; repeat: string |
 export default function AddVaccineScreen() {
   const db = useSQLiteContext();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [names, setNames] = useState<string[]>(COMMON);
+  const { t, list } = useI18n();
+  // Common names in the picked language. A name is saved exactly as shown, so
+  // records keep the language they were entered in and show up as-is under
+  // "recently used" after a language switch.
+  const COMMON = list('vaccine.common');
+  const [used, setUsed] = useState<string[]>([]);
+  const names = [...used, ...COMMON.filter((c) => !used.includes(c))].slice(0, 10);
   const [v, setV] = useState<V>({ name: '', date: todayISO(), next_due: null, repeat: null });
   const latest = useRef(v);
   const set = (patch: Partial<V>) => {
@@ -37,16 +42,13 @@ export default function AddVaccineScreen() {
   };
 
   useEffect(() => {
-    vaccineNames(db).then((rows) => {
-      const used = rows.map((r) => r.name);
-      setNames([...used, ...COMMON.filter((c) => !used.includes(c))].slice(0, 10));
-    });
+    vaccineNames(db).then((rows) => setUsed(rows.map((r) => r.name)));
   }, [db]);
 
   const steps: StepDef[] = [
     {
       key: 'name',
-      title: 'Hangi aşı?',
+      title: t('vaccine.whichTitle'),
       render: ({ next }) => (
         <>
           <BigChoice
@@ -60,27 +62,27 @@ export default function AddVaccineScreen() {
           <BigInput
             value={COMMON.includes(v.name) || names.includes(v.name) ? '' : v.name}
             onChangeText={(name) => set({ name })}
-            placeholder="Başka bir aşı yazın"
+            placeholder={t('vaccine.otherPlaceholder')}
             autoFocus={false}
             style={{ fontSize: 19, marginTop: 8 }}
           />
         </>
       ),
       footer: ({ next }) =>
-        v.name.trim() && !names.includes(v.name) ? <BigButton title="Devam" onPress={next} /> : null,
+        v.name.trim() && !names.includes(v.name) ? <BigButton title={t('common.continue')} onPress={next} /> : null,
     },
     {
       key: 'date',
-      title: 'Ne zaman yapıldı?',
+      title: t('vaccine.whenTitle'),
       hint: v.name,
       render: ({ next }) => (
         <DateStepBody
           value={v.date}
           max={todayISO()}
           quick={[
-            { label: 'Bugün', iso: todayISO() },
-            { label: 'Dün', iso: addDays(todayISO(), -1) },
-            { label: '1 hafta önce', iso: addDays(todayISO(), -7) },
+            { label: t('common.today'), iso: todayISO() },
+            { label: t('common.yesterday'), iso: addDays(todayISO(), -1) },
+            { label: t('common.weekAgo'), iso: addDays(todayISO(), -7) },
           ]}
           onChange={(date, advance) => {
             set({ date });
@@ -92,24 +94,24 @@ export default function AddVaccineScreen() {
     },
     {
       key: 'repeat',
-      title: 'Tekrarı ne zaman?',
-      hint: 'Seçtiğiniz tarih Yaklaşan listesine eklenir.',
+      title: t('vaccine.repeatTitle'),
+      hint: t('vaccine.repeatHint'),
       render: ({ next, finish }) => (
         <BigChoice
           options={[
             ...REPEATS.map((r) => ({
               value: r.value,
-              label: r.label,
+              label: t(r.label),
               sub: formatDate(addDays(v.date, r.days)),
               icon: 'repeat' as const,
             })),
-            { value: 'custom', label: 'Başka tarih', icon: 'calendar-outline' as const },
-            { value: 'none', label: 'Tekrar yok', icon: 'close' as const },
+            { value: 'custom', label: t('vaccine.otherDate'), icon: 'calendar-outline' as const },
+            { value: 'none', label: t('vaccine.noRepeat'), icon: 'close' as const },
           ]}
           onPick={(repeat) => {
             const r = REPEATS.find((x) => x.value === repeat);
             set({ repeat, next_due: r ? addDays(latest.current.date, r.days) : null });
-            // only "Başka tarih" needs the calendar step after this one
+            // only "other date" needs the calendar step after this one
             if (repeat === 'custom') next();
             else finish();
           }}
@@ -118,7 +120,7 @@ export default function AddVaccineScreen() {
     },
     {
       key: 'custom',
-      title: 'Tekrar tarihi',
+      title: t('vaccine.customTitle'),
       hint: v.name,
       render: () => (
         <DateStepBody

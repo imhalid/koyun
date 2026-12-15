@@ -4,11 +4,13 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useRef, useState } from 'react';
 import { BigButton, BigChoice, BigInput, DateContinue, DateStepBody, Wizard, type StepDef } from '../../components/Wizard';
 import { addBirth, addDays, todayISO } from '../../lib/db';
+import { useI18n } from '../../lib/i18n';
 
 type B = { date: string; count: number; notes: string };
 
 export default function AddBirthScreen() {
   const db = useSQLiteContext();
+  const { t } = useI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [b, setB] = useState<B>({ date: todayISO(), count: 1, notes: '' });
   const latest = useRef(b);
@@ -20,15 +22,15 @@ export default function AddBirthScreen() {
   const steps: StepDef[] = [
     {
       key: 'date',
-      title: 'Ne zaman doğurdu?',
+      title: t('birth.whenTitle'),
       render: ({ next }) => (
         <DateStepBody
           value={b.date}
           max={todayISO()}
           quick={[
-            { label: 'Bugün', iso: todayISO() },
-            { label: 'Dün', iso: addDays(todayISO(), -1) },
-            { label: '2 gün önce', iso: addDays(todayISO(), -2) },
+            { label: t('common.today'), iso: todayISO() },
+            { label: t('common.yesterday'), iso: addDays(todayISO(), -1) },
+            { label: t('common.daysAgo', { count: 2 }), iso: addDays(todayISO(), -2) },
           ]}
           onChange={(date, advance) => {
             set({ date });
@@ -40,7 +42,7 @@ export default function AddBirthScreen() {
     },
     {
       key: 'count',
-      title: 'Kaç kuzu?',
+      title: t('birth.countTitle'),
       render: ({ next }) => (
         <BigChoice
           columns={2}
@@ -54,20 +56,20 @@ export default function AddBirthScreen() {
     },
     {
       key: 'notes',
-      title: 'Not',
-      hint: 'ör. 1 erkek 1 dişi, zor doğum…',
+      title: t('common.note'),
+      hint: t('birth.notesHint'),
       skip: true,
       onSkip: () => set({ notes: '' }),
       render: () => (
         <BigInput
           value={b.notes}
           onChangeText={(notes) => set({ notes })}
-          placeholder="Not yazın"
+          placeholder={t('common.notePlaceholder')}
           multiline
           style={{ minHeight: 120, fontSize: 19, fontWeight: '500', paddingTop: 16, textAlignVertical: 'top' }}
         />
       ),
-      footer: ({ next }) => <BigButton title="Kaydet" disabled={!b.notes.trim()} onPress={next} />,
+      footer: ({ next }) => <BigButton title={t('common.save')} disabled={!b.notes.trim()} onPress={next} />,
     },
   ];
 

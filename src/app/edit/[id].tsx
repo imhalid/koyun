@@ -6,11 +6,14 @@ import { Alert, View } from 'react-native';
 import { Wizard } from '../../components/Wizard';
 import { breedNames, getAnimalById, saveAnimal, type AnimalInput } from '../../lib/db';
 import { fieldStep, type FieldKey } from '../../lib/fieldSteps';
-import { C } from '../../lib/theme';
+import { useI18n } from '../../lib/i18n';
+import { useTheme } from '../../lib/theme';
 
 /** Changes one field of an animal, with the same screen the register flow uses. */
 export default function EditFieldScreen() {
   const db = useSQLiteContext();
+  const { t } = useI18n();
+  const { colors: c } = useTheme();
   const { id, field } = useLocalSearchParams<{ id: string; field: FieldKey }>();
   const [d, setD] = useState<AnimalInput | null>(null);
   const [breeds, setBreeds] = useState<string[]>([]);
@@ -27,7 +30,7 @@ export default function EditFieldScreen() {
     breedNames(db).then(setBreeds);
   }, [db, id]);
 
-  if (!d) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
+  if (!d) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
   const draftNow = d;
 
   const set = (patch: Partial<AnimalInput>) => {
@@ -51,7 +54,7 @@ export default function EditFieldScreen() {
         Number(id),
       );
     } catch (e) {
-      if (String(e).includes('UNIQUE')) return Alert.alert('Bu küpe numarası başka bir hayvanda kayıtlı');
+      if (String(e).includes('UNIQUE')) return Alert.alert(t('edit.tagTaken'));
       throw e;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -65,7 +68,7 @@ export default function EditFieldScreen() {
     ? {
         ...step,
         skip: true,
-        skipLabel: 'Boş bırak',
+        skipLabel: t('edit.leaveEmpty'),
         onSkip: () => set({ [field]: null } as Partial<AnimalInput>),
       }
     : step;

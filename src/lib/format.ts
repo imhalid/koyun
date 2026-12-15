@@ -1,11 +1,17 @@
 import { daysBetween, fromISO, todayISO } from './db';
-import { C } from './theme';
+import { list, t } from './i18n';
+import { palette } from './theme';
 
-const dateFmt = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
+// Month names come from the translations rather than Intl, so every language
+// (Kazakh and Uzbek included) looks the same on Hermes, Android and iOS.
+// Call these during render of a component that uses `useI18n()`, so they
+// re-run when the language changes.
 
+/** "14 Ara 2026" in the current language */
 export function formatDate(iso: string | null | undefined) {
   if (!iso) return '—';
-  return dateFmt.format(fromISO(iso));
+  const d = fromISO(iso);
+  return t('date.pattern', { d: d.getDate(), m: list('date.monthsShort')[d.getMonth()], y: d.getFullYear() });
 }
 
 /** "3 yaş 2 ay", "5 ay", "12 gün" */
@@ -13,33 +19,50 @@ export function formatAge(birth: string | null) {
   if (!birth) return null;
   const days = daysBetween(birth, todayISO());
   if (days < 0) return null;
-  if (days < 31) return `${days} gün`;
+  if (days < 31) return t('age.days', { count: days });
   const months = Math.floor(days / 30.44);
-  if (months < 12) return `${months} ay`;
+  if (months < 12) return t('age.months', { count: months });
   const y = Math.floor(months / 12);
   const m = months % 12;
-  return m ? `${y} yaş ${m} ay` : `${y} yaş`;
+  const years = t('age.years', { count: y });
+  return m ? `${years} ${t('age.months', { count: m })}` : years;
 }
 
-export type Tone = { color: string; soft: string; label: string };
+/** `color`: icons, stripes and text on a card; `soft`: tinted fill; `on`: text on `soft`. */
+export type Tone = { color: string; soft: string; on: string; label: string };
 
-/** Overdue red, due within a week amber, later green. */
+/** Overdue red, due within a week amber, later green (in the current light / dark scheme). */
 export function dueTone(iso: string): Tone {
+  const c = palette();
   const d = daysBetween(todayISO(), iso);
-  if (d < 0) return { color: C.red, soft: C.redSoft, label: 'Gecikmiş' };
-  if (d <= 7) return { color: C.amber, soft: C.amberSoft, label: 'Bu hafta' };
-  return { color: C.green, soft: C.greenSoft, label: 'İleride' };
+  const a = d < 0 ? c.red : d <= 7 ? c.amber : c.green;
+  const label = d < 0 ? t('tone.overdue') : d <= 7 ? t('tone.thisWeek') : t('tone.later');
+  return { color: a.solid, soft: a.container, on: a.on, label };
 }
 
-export const DONE_TONE: Tone = { color: C.sub, soft: C.line, label: 'Tamamlandı' };
+/** Grey tone for vaccines with nothing left to do. */
+export const DONE_TONE: Tone = {
+  get color() {
+    return palette().neutral.solid;
+  },
+  get soft() {
+    return palette().neutral.container;
+  },
+  get on() {
+    return palette().neutral.on;
+  },
+  get label() {
+    return t('tone.done');
+  },
+};
 
 /** "Bugün", "Yarın", "3 gün sonra", "2 gün gecikti" */
 export function formatDue(iso: string) {
   const d = daysBetween(todayISO(), iso);
-  if (d === 0) return 'Bugün';
-  if (d === 1) return 'Yarın';
-  if (d === -1) return 'Dün gecikti';
-  if (d < 0) return `${-d} gün gecikti`;
-  if (d < 30) return `${d} gün sonra`;
+  if (d === 0) return t('common.today');
+  if (d === 1) return t('due.tomorrow');
+  if (d === -1) return t('due.yesterdayLate');
+  if (d < 0) return t('due.daysLate', { count: -d });
+  if (d < 30) return t('due.inDays', { count: d });
   return formatDate(iso);
 }

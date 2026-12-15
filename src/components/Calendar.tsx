@@ -1,13 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeIn, SlideInLeft, SlideInRight } from 'react-native-reanimated';
 import { fromISO, toISO, todayISO } from '../lib/db';
-import { C, R } from '../lib/theme';
-
-const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-const DAYS = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
+import { useI18n } from '../lib/i18n';
+import { makeStyles, R, useTheme } from '../lib/theme';
 
 type Mode = 'days' | 'years' | 'months';
 
@@ -26,6 +24,11 @@ export function Calendar({
   min?: string;
   max?: string;
 }) {
+  const { list } = useI18n();
+  const { colors: C } = useTheme();
+  const s = useStyles();
+  const MONTHS = list('date.months');
+  const DAYS = list('date.weekdaysShort');
   const start = fromISO(value ?? todayISO());
   const [year, setYear] = useState(start.getFullYear());
   const [month, setMonth] = useState(start.getMonth());
@@ -63,7 +66,7 @@ export function Calendar({
   return (
     <View style={s.wrap}>
       <View style={s.head}>
-        <Pressable onPress={() => shift(-1)} style={s.arrow} hitSlop={6} disabled={mode !== 'days'}>
+        <Pressable onPress={() => shift(-1)} style={[s.arrow, mode !== 'days' && { backgroundColor: 'transparent' }]} hitSlop={6} disabled={mode !== 'days'}>
           <Ionicons name="chevron-back" size={26} color={mode === 'days' ? C.text : 'transparent'} />
         </Pressable>
         <Pressable
@@ -74,9 +77,9 @@ export function Calendar({
           <Text style={s.titleText}>
             {mode === 'months' ? year : `${MONTHS[month]} ${year}`}
           </Text>
-          <Ionicons name={mode === 'days' ? 'chevron-down' : 'chevron-up'} size={18} color={C.sub} />
+          <Ionicons name={mode === 'days' ? 'chevron-down' : 'chevron-up'} size={18} color={C.onSecondaryContainer} />
         </Pressable>
-        <Pressable onPress={() => shift(1)} style={s.arrow} hitSlop={6} disabled={mode !== 'days'}>
+        <Pressable onPress={() => shift(1)} style={[s.arrow, mode !== 'days' && { backgroundColor: 'transparent' }]} hitSlop={6} disabled={mode !== 'days'}>
           <Ionicons name="chevron-forward" size={26} color={mode === 'days' ? C.text : 'transparent'} />
         </Pressable>
       </View>
@@ -113,10 +116,10 @@ export function Calendar({
                       s.day,
                       isToday && !sel && s.today,
                       sel && s.sel,
-                      pressed && !sel && { backgroundColor: C.greenSoft },
+                      pressed && !sel && { backgroundColor: C.primaryContainer },
                     ]}
                   >
-                    <Text style={[s.dayText, off && { color: C.line }, sel && { color: '#fff' }]}>
+                    <Text style={[s.dayText, off && { color: C.disabled }, isToday && !sel && { color: C.primary }, sel && { color: C.onPrimary }]}>
                       {Number(iso.slice(8))}
                     </Text>
                   </Pressable>
@@ -140,7 +143,7 @@ export function Calendar({
                 }}
                 style={[s.pick, y === year && s.sel]}
               >
-                <Text style={[s.pickText, y === year && { color: '#fff' }]}>{y}</Text>
+                <Text style={[s.pickText, y === year && { color: C.onPrimary }]}>{y}</Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -160,7 +163,7 @@ export function Calendar({
               }}
               style={[s.pick, i === month && s.sel]}
             >
-              <Text style={[s.pickText, i === month && { color: '#fff' }]}>{m}</Text>
+              <Text style={[s.pickText, i === month && { color: C.onPrimary }]}>{m}</Text>
             </Pressable>
           ))}
         </Animated.View>
@@ -169,34 +172,49 @@ export function Calendar({
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   wrap: {
-    backgroundColor: C.card,
-    borderRadius: R.lg,
+    backgroundColor: c.card,
+    borderRadius: R.xl,
     borderWidth: 1,
-    borderColor: C.line,
-    padding: 10,
+    borderColor: c.cardBorder,
+    padding: 12,
     overflow: 'hidden',
   },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
-  arrow: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 24 },
-  title: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 48 },
-  titleText: { fontSize: 19, fontWeight: '700', color: C.text },
+  arrow: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 24,
+    backgroundColor: c.cardAlt,
+  },
+  title: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 16,
+    height: 40,
+    borderRadius: R.full,
+    backgroundColor: c.secondaryContainer,
+  },
+  titleText: { fontSize: 18, fontWeight: '700', color: c.onSecondaryContainer },
   row: { flexDirection: 'row' },
-  dow: { flex: 1, textAlign: 'center', fontSize: 13, fontWeight: '600', color: C.sub, paddingVertical: 6 },
+  dow: { flex: 1, textAlign: 'center', fontSize: 13, fontWeight: '700', color: c.sub, paddingVertical: 6 },
   cell: { flex: 1, aspectRatio: 1, margin: 2 },
   day: { alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
-  today: { borderWidth: 2, borderColor: C.green },
-  sel: { backgroundColor: C.green },
-  dayText: { fontSize: 17, fontWeight: '600', color: C.text, fontVariant: ['tabular-nums'] },
+  today: { borderWidth: 2, borderColor: c.primary },
+  sel: { backgroundColor: c.primary },
+  dayText: { fontSize: 17, fontWeight: '600', color: c.text, fontVariant: ['tabular-nums'] },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 4 },
   pick: {
     width: '31%',
     height: 56,
-    borderRadius: R.md,
+    borderRadius: R.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: C.bg,
+    backgroundColor: c.cardAlt,
   },
-  pickText: { fontSize: 17, fontWeight: '600', color: C.text },
-});
+  pickText: { fontSize: 16, fontWeight: '600', color: c.text },
+}));

@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
+import { BackHandler, ScrollView, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, {
   Easing,
@@ -19,8 +19,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatDate } from '../lib/format';
-import { C, R } from '../lib/theme';
+import { useI18n } from '../lib/i18n';
+import { makeStyles, R, T, useTheme } from '../lib/theme';
 import { Calendar } from './Calendar';
+import { Press, useButtonColors, type ButtonKind } from './ui';
 
 /** next: go to the following step (or finish on the last); finish: save now. */
 export type StepCtx = { next: () => void; finish: () => void };
@@ -58,6 +60,9 @@ export function Wizard({
   initial?: number;
 }) {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
+  const { colors: c } = useTheme();
+  const s = useStyles();
   const [index, setIndex] = useState(initial);
   const [dir, setDir] = useState(1);
   const busy = useRef(false);
@@ -116,15 +121,17 @@ export function Wizard({
   return (
     <View style={[s.root, { paddingTop: insets.top + 8 }]}>
       <View style={s.top}>
-        <Pressable onPress={back} style={s.back} hitSlop={8}>
-          <Ionicons name={index === 0 ? 'close' : 'arrow-back'} size={26} color={C.text} />
-        </Pressable>
+        <Press onPress={back} style={s.back} radius={24} pressedRadius={14} scaleTo={0.92} hitSlop={8}>
+          <Ionicons name={index === 0 ? 'close' : 'arrow-back'} size={24} color={c.text} />
+        </Press>
         <View style={s.track}>
           <Animated.View style={[s.fill, bar]} />
         </View>
-        <Text style={s.count}>
-          {index + 1}/{steps.length}
-        </Text>
+        <View style={s.count}>
+          <Text style={s.countText}>
+            {index + 1}/{steps.length}
+          </Text>
+        </View>
       </View>
 
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }} keyboardVerticalOffset={0}>
@@ -152,7 +159,7 @@ export function Wizard({
             {step.footer?.(ctx)}
             {step.skip && (
               <BigButton
-                title={step.skipLabel ?? 'Atla'}
+                title={step.skipLabel ?? t('common.skip')}
                 kind="ghost"
                 onPress={() => {
                   step.onSkip?.();
@@ -169,6 +176,10 @@ export function Wizard({
 
 // ---------- Building blocks for steps ----------
 
+/**
+ * Big pill button (64 tall). `shape` start / end makes the two halves of a
+ * connected pair: outer corners round, inner corners tight.
+ */
 export function BigButton({
   title,
   onPress,
@@ -176,34 +187,41 @@ export function BigButton({
   disabled,
   icon,
   style,
+  shape = 'pill',
 }: {
   title: string;
   onPress: () => void;
-  kind?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  kind?: ButtonKind;
   disabled?: boolean;
   icon?: React.ComponentProps<typeof Ionicons>['name'];
   style?: ViewStyle;
+  shape?: 'pill' | 'start' | 'end';
 }) {
-  const bg = { primary: C.green, secondary: C.card, ghost: 'transparent', danger: C.redSoft }[kind];
-  const fg = { primary: '#fff', secondary: C.text, ghost: C.sub, danger: C.red }[kind];
+  const s = useStyles();
+  const { bg, fg } = useButtonColors(kind);
+  const o = 32;
+  const i = 6;
+  const radius =
+    shape === 'start' ? { tl: o, bl: o, tr: i, br: i } : shape === 'end' ? { tl: i, bl: i, tr: o, br: o } : o;
   return (
-    <Pressable
+    <Press
       disabled={disabled}
-      onPress={() => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        onPress();
-      }}
-      style={({ pressed }) => [
+      haptic="light"
+      radius={radius}
+      pressedRadius={16}
+      onPress={onPress}
+      style={[
         s.big,
-        { backgroundColor: bg, opacity: disabled ? 0.35 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
-        kind === 'secondary' && { borderWidth: 1.5, borderColor: C.line },
+        { backgroundColor: bg, opacity: disabled ? 0.38 : 1 },
         kind === 'ghost' && { minHeight: 52 },
         style,
       ]}
     >
       {icon && <Ionicons name={icon} size={24} color={fg} />}
-      <Text style={[s.bigText, { color: fg }, kind === 'ghost' && { fontSize: 17 }]}>{title}</Text>
-    </Pressable>
+      <Text style={[s.bigText, { color: fg }, kind === 'ghost' && { fontSize: 17 }]} numberOfLines={2}>
+        {title}
+      </Text>
+    </Press>
   );
 }
 
@@ -212,8 +230,12 @@ export type Choice<T extends string> = {
   label: string;
   sub?: string;
   icon?: React.ComponentProps<typeof Ionicons>['name'];
+  /** accent for icon, border and check (defaults to primary) */
   color?: string;
+  /** tinted fill of the icon chip and the picked tile */
   soft?: string;
+  /** text on `soft` */
+  on?: string;
 };
 
 /** Large tiles; tapping one marks it and moves on a beat later. */
@@ -228,49 +250,67 @@ export function BigChoice<T extends string>({
   onPick: (v: T) => void;
   columns?: 1 | 2;
 }) {
+  const s = useStyles();
+  const { colors: c } = useTheme();
   const [picked, setPicked] = useState<T | null | undefined>(value);
+  const renderTile = (o: Choice<T>, i: number) => {
+    const on = picked === o.value;
+    const color = o.color ?? c.primary;
+    const soft = o.soft ?? c.primaryContainer;
+    const onSoft = o.on ?? c.onPrimaryContainer;
+    return (
+      <Animated.View
+        key={o.value}
+        entering={FadeIn.duration(220).delay(60 + i * 40)}
+        style={columns === 2 ? { flex: 1 } : undefined}
+      >
+        <Press
+          haptic="medium"
+          radius={R.xl}
+          pressedRadius={R.md}
+          scaleTo={0.96}
+          onPress={() => {
+            setPicked(o.value);
+            setTimeout(() => onPick(o.value), 170);
+          }}
+          style={[
+            s.tile,
+            columns === 2 && s.tile2,
+            on && { borderColor: color, backgroundColor: soft },
+          ]}
+        >
+          {o.icon && (
+            <View style={[s.tileIcon, { backgroundColor: on ? c.card : soft }]}>
+              <Ionicons name={o.icon} size={26} color={on ? color : onSoft} />
+            </View>
+          )}
+          <View style={columns === 2 ? s.tileLabel2 : { flex: 1 }}>
+            <Text style={[s.tileText, columns === 2 && s.tileText2, on && { color: onSoft }]}>{o.label}</Text>
+            {o.sub ? <Text style={[s.tileSub, on && { color: onSoft }]}>{o.sub}</Text> : null}
+          </View>
+          {on && columns === 1 && (
+            <Animated.View entering={ZoomIn.duration(180)}>
+              <Ionicons name="checkmark-circle" size={28} color={color} />
+            </Animated.View>
+          )}
+        </Press>
+      </Animated.View>
+    );
+  };
+
+  if (columns === 1) return <View style={s.choices}>{options.map(renderTile)}</View>;
+
+  // Explicit rows of two: percentage widths + `gap` overflow on narrow screens and wrap to one column.
+  const rows: Choice<T>[][] = [];
+  for (let i = 0; i < options.length; i += 2) rows.push(options.slice(i, i + 2));
   return (
-    <View style={[s.choices, columns === 2 && { flexDirection: 'row', flexWrap: 'wrap' }]}>
-      {options.map((o, i) => {
-        const on = picked === o.value;
-        const color = o.color ?? C.green;
-        return (
-          <Animated.View
-            key={o.value}
-            entering={FadeIn.duration(220).delay(60 + i * 40)}
-            style={columns === 2 ? { width: '48.5%' } : undefined}
-          >
-            <Pressable
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                setPicked(o.value);
-                setTimeout(() => onPick(o.value), 170);
-              }}
-              style={({ pressed }) => [
-                s.tile,
-                columns === 2 && { minHeight: 96, flexDirection: 'column', justifyContent: 'center' },
-                on && { borderColor: color, backgroundColor: o.soft ?? C.greenSoft },
-                { transform: [{ scale: pressed ? 0.97 : 1 }] },
-              ]}
-            >
-              {o.icon && (
-                <View style={[s.tileIcon, { backgroundColor: o.soft ?? C.greenSoft }]}>
-                  <Ionicons name={o.icon} size={26} color={color} />
-                </View>
-              )}
-              <View style={columns === 2 ? { alignItems: 'center' } : { flex: 1 }}>
-                <Text style={[s.tileText, on && { color }]}>{o.label}</Text>
-                {o.sub ? <Text style={s.tileSub}>{o.sub}</Text> : null}
-              </View>
-              {on && columns === 1 && (
-                <Animated.View entering={ZoomIn.duration(180)}>
-                  <Ionicons name="checkmark-circle" size={28} color={color} />
-                </Animated.View>
-              )}
-            </Pressable>
-          </Animated.View>
-        );
-      })}
+    <View style={s.choices}>
+      {rows.map((row, r) => (
+        <View key={r} style={s.choiceRow}>
+          {row.map((o, j) => renderTile(o, r * 2 + j))}
+          {row.length === 1 && <View style={{ flex: 1 }} />}
+        </View>
+      ))}
     </View>
   );
 }
@@ -289,29 +329,30 @@ export function DateStepBody({
   min?: string;
   max?: string;
 }) {
+  const s = useStyles();
   return (
     <>
-      <View style={s.quick}>
-        {quick.map((q) => {
-          const on = q.iso === value;
-          return (
-            <Pressable
-              key={q.label}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                onChange(q.iso, true);
-              }}
-              style={({ pressed }) => [
-                s.quickBtn,
-                on && { backgroundColor: C.green, borderColor: C.green },
-                { transform: [{ scale: pressed ? 0.96 : 1 }] },
-              ]}
-            >
-              <Text style={[s.quickText, on && { color: '#fff' }]}>{q.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      {quick.length > 0 && (
+        <View style={s.quick}>
+          {quick.map((q) => {
+            const on = q.iso === value;
+            return (
+              <Press
+                key={q.label}
+                haptic="medium"
+                radius={R.full}
+                pressedRadius={R.sm}
+                scaleTo={0.94}
+                onPress={() => onChange(q.iso, true)}
+                style={[s.quickBtn, on && s.quickOn]}
+              >
+                {on && <Ionicons name="checkmark" size={18} style={s.quickOnText} />}
+                <Text style={[s.quickText, on && s.quickOnText]}>{q.label}</Text>
+              </Press>
+            );
+          })}
+        </View>
+      )}
       <Calendar value={value} onChange={(iso) => onChange(iso, false)} min={min} max={max} />
     </>
   );
@@ -319,19 +360,26 @@ export function DateStepBody({
 
 /** "Devam · 14 Ara 2026" under a calendar once a day is picked. */
 export function DateContinue({ value, onPress }: { value: string | null; onPress: () => void }) {
+  const { t } = useI18n();
   return (
     <BigButton
-      title={value ? `Devam · ${formatDate(value)}` : 'Bir gün seçin'}
+      title={value ? t('common.continueDate', { date: formatDate(value) }) : t('common.pickDay')}
       disabled={!value}
       onPress={onPress}
+      icon={value ? 'arrow-forward' : undefined}
     />
   );
 }
 
 export function BigInput(props: React.ComponentProps<typeof TextInput>) {
+  const s = useStyles();
+  const { colors: c, scheme } = useTheme();
   return (
     <TextInput
-      placeholderTextColor={C.sub}
+      placeholderTextColor={c.outline}
+      selectionColor={c.primary}
+      cursorColor={c.primary}
+      keyboardAppearance={scheme}
       underlineColorAndroid="transparent"
       autoFocus
       {...props}
@@ -341,94 +389,112 @@ export function BigInput(props: React.ComponentProps<typeof TextInput>) {
 }
 
 export function Chips({ items, value, onPick }: { items: string[]; value?: string; onPick: (v: string) => void }) {
+  const s = useStyles();
   return (
     <View style={s.quick}>
       {items.map((it) => {
         const on = it === value;
         return (
-          <Pressable
+          <Press
             key={it}
-            onPress={() => {
-              Haptics.selectionAsync();
-              onPick(it);
-            }}
-            style={[s.quickBtn, on && { backgroundColor: C.greenSoft, borderColor: C.green }]}
+            haptic="select"
+            radius={R.full}
+            pressedRadius={R.sm}
+            scaleTo={0.94}
+            onPress={() => onPick(it)}
+            style={[s.quickBtn, on && s.chipOn]}
           >
-            <Text style={[s.quickText, on && { color: C.green }]}>{it}</Text>
-          </Pressable>
+            {on && <Ionicons name="checkmark" size={18} style={s.chipOnText} />}
+            <Text style={[s.quickText, on && s.chipOnText]}>{it}</Text>
+          </Press>
         );
       })}
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.bg },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, height: 56 },
+const useStyles = makeStyles((c) => ({
+  root: { flex: 1, backgroundColor: c.bg },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, height: 56 },
   back: {
     width: 48,
     height: 48,
-    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: C.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.cardBorder,
   },
-  track: { flex: 1, height: 8, borderRadius: 4, backgroundColor: C.line, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 4, backgroundColor: C.green },
-  count: { fontSize: 15, fontWeight: '700', color: C.sub, minWidth: 36, textAlign: 'right' },
+  track: { flex: 1, height: 10, borderRadius: 5, backgroundColor: c.secondaryContainer, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: 5, backgroundColor: c.primary },
+  count: {
+    minWidth: 48,
+    height: 32,
+    paddingHorizontal: 10,
+    borderRadius: R.full,
+    backgroundColor: c.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countText: { fontSize: 14, fontWeight: '800', color: c.sub, fontVariant: ['tabular-nums'] },
   stage: { flex: 1, overflow: 'hidden' },
-  body: { padding: 20, paddingTop: 16, paddingBottom: 24 },
-  title: { fontSize: 30, fontWeight: '800', color: C.text, letterSpacing: -0.4 },
-  hint: { fontSize: 16, color: C.sub, marginTop: 6, lineHeight: 22 },
-  foot: { paddingHorizontal: 20, paddingTop: 8, gap: 4, backgroundColor: C.bg },
+  body: { padding: 20, paddingTop: 20, paddingBottom: 24 },
+  title: { ...T.headlineLarge, color: c.text, letterSpacing: -0.4 },
+  hint: { ...T.bodyLarge, color: c.sub, marginTop: 8 },
+  foot: { paddingHorizontal: 20, paddingTop: 8, gap: 4, backgroundColor: c.bg },
   big: {
     minHeight: 64,
-    borderRadius: R.lg,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: 10,
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
   },
-  bigText: { fontSize: 20, fontWeight: '800' },
-  choices: { gap: 12 },
+  bigText: { fontSize: 19, lineHeight: 24, fontWeight: '800', textAlign: 'center', flexShrink: 1 },
+  choices: { gap: 10 },
+  choiceRow: { flexDirection: 'row', gap: 10 },
   tile: {
     minHeight: 80,
-    borderRadius: R.lg,
     borderWidth: 2,
-    borderColor: C.line,
-    backgroundColor: C.card,
+    borderColor: c.cardBorder === 'transparent' ? c.card : c.cardBorder,
+    backgroundColor: c.card,
     paddingHorizontal: 18,
     paddingVertical: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
   },
+  tile2: { minHeight: 104, flexDirection: 'column', justifyContent: 'center', paddingHorizontal: 10, gap: 10 },
   tileIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  tileText: { fontSize: 22, fontWeight: '800', color: C.text },
-  tileSub: { fontSize: 15, color: C.sub, marginTop: 2 },
-  quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tileLabel2: { alignItems: 'center', alignSelf: 'stretch' },
+  tileText: { fontSize: 22, lineHeight: 28, fontWeight: '800', color: c.text },
+  tileText2: { fontSize: 19, lineHeight: 24, textAlign: 'center' },
+  tileSub: { ...T.bodyMedium, fontSize: 15, color: c.sub, marginTop: 2 },
+  quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   quickBtn: {
     paddingHorizontal: 18,
-    minHeight: 52,
-    justifyContent: 'center',
-    borderRadius: R.md,
-    borderWidth: 1.5,
-    borderColor: C.line,
-    backgroundColor: C.card,
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: c.card,
+    borderWidth: 1,
+    borderColor: c.cardBorder === 'transparent' ? c.line : c.cardBorder,
   },
-  quickText: { fontSize: 17, fontWeight: '700', color: C.text },
+  quickText: { fontSize: 16, fontWeight: '700', color: c.text },
+  quickOn: { backgroundColor: c.primary, borderColor: c.primary },
+  quickOnText: { color: c.onPrimary },
+  chipOn: { backgroundColor: c.secondaryContainer, borderColor: c.secondaryContainer },
+  chipOnText: { color: c.onSecondaryContainer },
   input: {
     minHeight: 68,
     borderRadius: R.lg,
     borderWidth: 2,
-    borderColor: C.green,
-    backgroundColor: C.card,
-    paddingHorizontal: 18,
+    borderColor: c.primary,
+    backgroundColor: c.card,
+    paddingHorizontal: 20,
     fontSize: 24,
     fontWeight: '700',
-    color: C.text,
+    color: c.text,
   },
-});
+}));
