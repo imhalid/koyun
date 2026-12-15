@@ -28,7 +28,7 @@
 - **Ayarlar**
   - **Görünüm**: Sistem / Açık / Koyu.
   - **Renk**: 8 tema (Yeşil, Mavi, Mor, Turuncu, Turkuaz, Pembe, Kahverengi, Gri).
-  - **Dil**: Türkçe, Қазақша, Oʻzbekcha, Русский. İlk açılışta telefonun dili seçilir.
+  - **Dil**: Türkçe, English, Қазақша, Oʻzbekcha, Русский. İlk açılışta telefonun dili seçilir.
 
 Tasarım Material 3 Expressive çizgisinde: yüzen alt menü, gruplu kartlar, basınca şekil değiştiren yaylı düğmeler. Bütün veriler telefonda tutulur (SQLite).
 
