@@ -20,7 +20,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatDate } from '../lib/format';
 import { useI18n } from '../lib/i18n';
-import { makeStyles, R, T, useTheme } from '../lib/theme';
+import { CONTENT, makeStyles, R, T, useTheme } from '../lib/theme';
 import { Calendar } from './Calendar';
 import { Press, useButtonColors, type ButtonKind } from './ui';
 
@@ -121,7 +121,7 @@ export function Wizard({
   return (
     <View style={[s.root, { paddingTop: insets.top + 8 }]}>
       <View style={s.top}>
-        <Press onPress={back} style={s.back} radius={24} pressedRadius={14} scaleTo={0.92} hitSlop={8}>
+        <Press onPress={back} style={s.back} radius={24} pressedRadius={14} scaleTo={0.92} hitSlop={8} accessibilityLabel={t('a11y.back')}>
           <Ionicons name={index === 0 ? 'close' : 'arrow-back'} size={24} color={c.text} />
         </Press>
         <View style={s.track}>
@@ -218,7 +218,7 @@ export function BigButton({
       ]}
     >
       {icon && <Ionicons name={icon} size={24} color={fg} />}
-      <Text style={[s.bigText, { color: fg }, kind === 'ghost' && { fontSize: 17 }]} numberOfLines={2}>
+      <Text style={[s.bigText, { color: fg }, kind === 'ghost' && T.titleMedium]} numberOfLines={2}>
         {title}
       </Text>
     </Press>
@@ -273,6 +273,8 @@ export function BigChoice<T extends string>({
             setPicked(o.value);
             setTimeout(() => onPick(o.value), 170);
           }}
+          accessibilityRole="radio"
+          accessibilityState={{ selected: on }}
           style={[
             s.tile,
             columns === 2 && s.tile2,
@@ -345,6 +347,7 @@ export function DateStepBody({
                 scaleTo={0.94}
                 onPress={() => onChange(q.iso, true)}
                 style={[s.quickBtn, on && s.quickOn]}
+                accessibilityState={{ selected: on }}
               >
                 {on && <Ionicons name="checkmark" size={18} style={s.quickOnText} />}
                 <Text style={[s.quickText, on && s.quickOnText]}>{q.label}</Text>
@@ -403,6 +406,7 @@ export function Chips({ items, value, onPick }: { items: string[]; value?: strin
             scaleTo={0.94}
             onPress={() => onPick(it)}
             style={[s.quickBtn, on && s.chipOn]}
+            accessibilityState={{ selected: on }}
           >
             {on && <Ionicons name="checkmark" size={18} style={s.chipOnText} />}
             <Text style={[s.quickText, on && s.chipOnText]}>{it}</Text>
@@ -414,7 +418,7 @@ export function Chips({ items, value, onPick }: { items: string[]; value?: strin
 }
 
 const useStyles = makeStyles((c) => ({
-  root: { flex: 1, backgroundColor: c.bg },
+  root: { flex: 1, backgroundColor: c.bg, ...CONTENT },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, height: 56 },
   back: {
     width: 48,
@@ -436,7 +440,7 @@ const useStyles = makeStyles((c) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  countText: { fontSize: 14, fontWeight: '800', color: c.sub, fontVariant: ['tabular-nums'] },
+  countText: { ...T.labelLarge, fontWeight: '800', color: c.sub, fontVariant: ['tabular-nums'] },
   stage: { flex: 1, overflow: 'hidden' },
   body: { padding: 20, paddingTop: 20, paddingBottom: 24 },
   title: { ...T.headlineLarge, color: c.text, letterSpacing: -0.4 },
@@ -450,7 +454,7 @@ const useStyles = makeStyles((c) => ({
     gap: 10,
     paddingHorizontal: 24,
   },
-  bigText: { fontSize: 19, lineHeight: 24, fontWeight: '800', textAlign: 'center', flexShrink: 1 },
+  bigText: { ...T.titleLarge, fontWeight: '800', textAlign: 'center', flexShrink: 1 },
   choices: { gap: 10 },
   choiceRow: { flexDirection: 'row', gap: 10 },
   tile: {
@@ -467,9 +471,9 @@ const useStyles = makeStyles((c) => ({
   tile2: { minHeight: 104, flexDirection: 'column', justifyContent: 'center', paddingHorizontal: 10, gap: 10 },
   tileIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   tileLabel2: { alignItems: 'center', alignSelf: 'stretch' },
-  tileText: { fontSize: 22, lineHeight: 28, fontWeight: '800', color: c.text },
-  tileText2: { fontSize: 19, lineHeight: 24, textAlign: 'center' },
-  tileSub: { ...T.bodyMedium, fontSize: 15, color: c.sub, marginTop: 2 },
+  tileText: { ...T.titleLarge, fontWeight: '800', color: c.text },
+  tileText2: { ...T.titleMedium, fontWeight: '800', textAlign: 'center' },
+  tileSub: { ...T.bodyLarge, color: c.sub, marginTop: 2 },
   quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   quickBtn: {
     paddingHorizontal: 18,
@@ -481,7 +485,7 @@ const useStyles = makeStyles((c) => ({
     borderWidth: 1,
     borderColor: c.cardBorder === 'transparent' ? c.line : c.cardBorder,
   },
-  quickText: { fontSize: 16, fontWeight: '700', color: c.text },
+  quickText: { ...T.titleMedium, fontWeight: '700', color: c.text },
   quickOn: { backgroundColor: c.primary, borderColor: c.primary },
   quickOnText: { color: c.onPrimary },
   chipOn: { backgroundColor: c.secondaryContainer, borderColor: c.secondaryContainer },
@@ -493,8 +497,7 @@ const useStyles = makeStyles((c) => ({
     borderColor: c.primary,
     backgroundColor: c.card,
     paddingHorizontal: 20,
-    fontSize: 24,
-    fontWeight: '700',
+    ...T.headlineSmall,
     color: c.text,
   },
 }));

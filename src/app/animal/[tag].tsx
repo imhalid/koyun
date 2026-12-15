@@ -23,7 +23,7 @@ import {
 import type { FieldKey } from '../../lib/fieldSteps';
 import { DONE_TONE, dueTone, formatAge, formatDate, formatDue } from '../../lib/format';
 import { t as tNow, useI18n } from '../../lib/i18n';
-import { makeStyles, R, T, useTheme } from '../../lib/theme';
+import { CONTENT, makeStyles, R, T, useTheme } from '../../lib/theme';
 
 const STATUS = { active: 'status.active', sold: 'status.sold', dead: 'status.dead' } as const;
 
@@ -127,7 +127,7 @@ export default function AnimalScreen() {
       <Stack.Screen options={{ title: '' }} />
       <ScrollView
         style={{ backgroundColor: C.bg }}
-        contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 12, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ ...CONTENT, padding: 16, paddingTop: 4, gap: 12, paddingBottom: insets.bottom + 32 }}
       >
         {banner && (
           <Animated.View entering={FadeInDown.duration(300)} exiting={FadeOut} style={s.banner}>
@@ -344,12 +344,12 @@ const useStyles = makeStyles((c) => ({
     justifyContent: 'center',
     transform: [{ rotate: '-6deg' }],
   },
-  tag: { fontSize: 48, lineHeight: 56, fontWeight: '900', color: c.text, letterSpacing: 1, fontVariant: ['tabular-nums'] },
+  tag: { ...T.displayMedium, fontWeight: '900', color: c.text, letterSpacing: 1, fontVariant: ['tabular-nums'] },
   badges: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   info: { minHeight: 60, gap: 10 },
   infoLabel: { ...T.bodyLarge, color: c.sub, fontWeight: '600', flexShrink: 1, maxWidth: '50%' },
-  infoValue: { fontSize: 17, lineHeight: 22, color: c.text, fontWeight: '700', textAlign: 'right' },
-  infoSub: { ...T.bodySmall, fontSize: 13, color: c.primary, fontWeight: '700', marginTop: 2, textAlign: 'right' },
+  infoValue: { ...T.titleMedium, color: c.text, fontWeight: '700', textAlign: 'right' },
+  infoSub: { ...T.labelLarge, color: c.primary, fontWeight: '700', marginTop: 2, textAlign: 'right' },
   addPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -360,13 +360,13 @@ const useStyles = makeStyles((c) => ({
     paddingRight: 12,
     paddingVertical: 4,
   },
-  addText: { fontSize: 14, fontWeight: '800', color: c.onPrimaryContainer },
-  rowTitle: { fontSize: 17, lineHeight: 22, fontWeight: '700', color: c.text },
+  addText: { ...T.labelLarge, fontWeight: '800', color: c.onPrimaryContainer },
+  rowTitle: { ...T.titleMedium, fontWeight: '700', color: c.text },
   rowSub: { ...T.bodyMedium, color: c.sub },
   due: { borderRadius: R.md, paddingHorizontal: 12, paddingVertical: 6, alignItems: 'flex-end' },
-  dueTop: { fontSize: 15, fontWeight: '800' },
-  dueSub: { fontSize: 12, fontWeight: '600', opacity: 0.85 },
+  dueTop: { ...T.labelLarge, fontWeight: '800' },
+  dueSub: { ...T.labelMedium, opacity: 0.85 },
   doneText: { ...T.labelLarge, color: c.sub, maxWidth: '35%', textAlign: 'right' },
-  empty: { color: c.sub, fontSize: 15 },
-  tip: { ...T.bodySmall, fontSize: 13, color: c.sub, textAlign: 'center', marginTop: 8 },
+  empty: { ...T.bodyLarge, color: c.sub },
+  tip: { ...T.bodyMedium, color: c.sub, textAlign: 'center', marginTop: 8 },
 }));

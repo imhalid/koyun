@@ -14,6 +14,7 @@ import {
 import { addDays, addVaccine, todayISO, vaccineNames } from '../../lib/db';
 import { formatDate } from '../../lib/format';
 import { useI18n } from '../../lib/i18n';
+import { T } from '../../lib/theme';
 
 const REPEATS = [
   { value: '30', label: 'vaccine.in1m', days: 30 },
@@ -64,7 +65,7 @@ export default function AddVaccineScreen() {
             onChangeText={(name) => set({ name })}
             placeholder={t('vaccine.otherPlaceholder')}
             autoFocus={false}
-            style={{ fontSize: 19, marginTop: 8 }}
+            style={{ ...T.titleLarge, fontWeight: '400', marginTop: 8 }}
           />
         </>
       ),

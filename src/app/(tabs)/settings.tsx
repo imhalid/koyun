@@ -4,7 +4,7 @@ import { ScrollView, Text, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { Group, GroupItem, LargeTitle, Press, SectionHeader, useTabBarSpace } from '../../components/ui';
 import { LANGS, useI18n } from '../../lib/i18n';
-import { makeStyles, PALETTES, R, THEME_COLORS, useTheme, type ThemePref } from '../../lib/theme';
+import { T, CONTENT, makeStyles, PALETTES, R, THEME_COLORS, useTheme, type ThemePref } from '../../lib/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -135,7 +135,7 @@ export default function SettingsScreen() {
 }
 
 const useStyles = makeStyles((c) => ({
-  root: { flex: 1, backgroundColor: c.bg },
+  root: { flex: 1, backgroundColor: c.bg, ...CONTENT },
   list: { paddingHorizontal: 16, paddingTop: 0 },
   segments: { flexDirection: 'row', gap: R.gap },
   segment: {
@@ -151,7 +151,7 @@ const useStyles = makeStyles((c) => ({
     borderColor: c.cardBorder,
   },
   segmentOn: { backgroundColor: c.primary, borderColor: c.primary },
-  segmentText: { fontSize: 14, lineHeight: 18, fontWeight: '700', color: c.text, textAlign: 'center' },
+  segmentText: { ...T.labelLarge, fontWeight: '700', color: c.text, textAlign: 'center' },
   code: {
     width: 40,
     height: 40,
@@ -160,8 +160,8 @@ const useStyles = makeStyles((c) => ({
     justifyContent: 'center',
     backgroundColor: c.cardAlt,
   },
-  codeText: { fontSize: 13, fontWeight: '800', color: c.sub, letterSpacing: 0.5 },
-  name: { flex: 1, fontSize: 18, fontWeight: '700', color: c.text },
+  codeText: { ...T.labelMedium, fontWeight: '800', color: c.sub, letterSpacing: 0.5 },
+  name: { flex: 1, ...T.titleMedium, fontWeight: '700', color: c.text },
   swatches: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -176,5 +176,5 @@ const useStyles = makeStyles((c) => ({
   swatchCell: { width: '25%', alignItems: 'center', gap: 8 },
   swatch: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
   swatchDot: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  swatchText: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: c.sub, textAlign: 'center' },
+  swatchText: { ...T.labelMedium, color: c.sub, textAlign: 'center' },
 }));

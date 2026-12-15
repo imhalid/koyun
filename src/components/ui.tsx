@@ -73,6 +73,7 @@ export function Press({
   });
   return (
     <AnimatedPressable
+      accessibilityRole="button"
       {...rest}
       onPress={
         onPress &&
@@ -139,6 +140,7 @@ export function Button({
     <Press
       onPress={onPress}
       disabled={disabled}
+      accessibilityLabel={title}
       haptic="light"
       radius={28}
       pressedRadius={16}
@@ -235,6 +237,7 @@ export function GroupItem({
     <Press
       onPress={onPress}
       onLongPress={onLongPress}
+      accessibilityState={selected === undefined ? undefined : { selected }}
       scaleTo={0.98}
       radius={{ tl: sg.borderTopLeftRadius, tr: sg.borderTopRightRadius, bl: sg.borderBottomLeftRadius, br: sg.borderBottomRightRadius }}
       pressedRadius={16}
@@ -262,9 +265,9 @@ const useStyles = makeStyles((c) => ({
     flexDirection: 'row',
     gap: 8,
   },
-  btnText: { ...T.titleMedium, fontWeight: '700', fontSize: 17, flexShrink: 1, textAlign: 'center' },
+  btnText: { ...T.titleMedium, fontWeight: '700', flexShrink: 1, textAlign: 'center' },
   badge: { borderRadius: R.full, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
-  badgeText: { fontSize: 13, lineHeight: 18, fontWeight: '700' },
+  badgeText: { ...T.labelMedium, fontWeight: '700' },
   largeTitle: {
     paddingHorizontal: 20,
     paddingBottom: 12,

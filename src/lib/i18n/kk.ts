@@ -74,6 +74,11 @@ export const kk: Messages = {
   'scan.newTap': 'Жаңа · басыңыз',
   'scan.searching': 'Нөмір ізделуде…',
   'scan.manual': 'Қолмен енгізу',
+  'a11y.back': 'Артқа',
+  'a11y.torch': 'Шам',
+  'a11y.prevMonth': 'Алдыңғы ай',
+  'a11y.nextMonth': 'Келесі ай',
+  'a11y.pickYear': 'Жыл мен айды таңдау',
 
   'herd.search': 'Сырға нөмірін іздеу',
   'herd.all': 'Барлығы',

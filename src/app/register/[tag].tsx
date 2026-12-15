@@ -68,7 +68,7 @@ export default function RegisterScreen() {
           value={d.tag}
           onChangeText={(v) => set({ tag: v.replace(/\s+/g, '').toUpperCase() })}
           keyboardType="number-pad"
-          style={{ fontSize: 48, textAlign: 'center', minHeight: 96, fontVariant: ['tabular-nums'] }}
+          style={{ ...T.displayMedium, textAlign: 'center', minHeight: 96, fontVariant: ['tabular-nums'] }}
         />
       ) : (
         <Animated.View entering={ZoomIn.duration(260)} style={s.tagCard}>
@@ -154,7 +154,7 @@ const useStyles = makeStyles((c) => ({
     alignItems: 'center',
     gap: 12,
   },
-  tag: { fontSize: 72, lineHeight: 84, fontWeight: '900', color: c.text, letterSpacing: 2, fontVariant: ['tabular-nums'] },
+  tag: { ...T.displayLarge, fontWeight: '900', color: c.text, letterSpacing: 2, fontVariant: ['tabular-nums'] },
   pill: { borderRadius: R.full, paddingHorizontal: 16, paddingVertical: 8 },
   pillText: { ...T.titleMedium, fontWeight: '800' },
 }));

@@ -4,8 +4,9 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeIn, SlideInLeft, SlideInRight } from 'react-native-reanimated';
 import { fromISO, toISO, todayISO } from '../lib/db';
+import { formatDate } from '../lib/format';
 import { useI18n } from '../lib/i18n';
-import { makeStyles, R, useTheme } from '../lib/theme';
+import { T, makeStyles, R, useTheme } from '../lib/theme';
 
 type Mode = 'days' | 'years' | 'months';
 
@@ -24,7 +25,7 @@ export function Calendar({
   min?: string;
   max?: string;
 }) {
-  const { list } = useI18n();
+  const { list, t } = useI18n();
   const { colors: C } = useTheme();
   const s = useStyles();
   const MONTHS = list('date.months');
@@ -66,20 +67,22 @@ export function Calendar({
   return (
     <View style={s.wrap}>
       <View style={s.head}>
-        <Pressable onPress={() => shift(-1)} style={[s.arrow, mode !== 'days' && { backgroundColor: 'transparent' }]} hitSlop={6} disabled={mode !== 'days'}>
+        <Pressable onPress={() => shift(-1)} style={[s.arrow, mode !== 'days' && { backgroundColor: 'transparent' }]} hitSlop={6} disabled={mode !== 'days'} accessibilityRole="button" accessibilityLabel={t('a11y.prevMonth')}>
           <Ionicons name="chevron-back" size={26} color={mode === 'days' ? C.text : 'transparent'} />
         </Pressable>
         <Pressable
           onPress={() => setMode(mode === 'days' ? 'years' : 'days')}
           style={s.title}
           hitSlop={6}
+          accessibilityRole="button"
+          accessibilityHint={t('a11y.pickYear')}
         >
           <Text style={s.titleText}>
             {mode === 'months' ? year : `${MONTHS[month]} ${year}`}
           </Text>
           <Ionicons name={mode === 'days' ? 'chevron-down' : 'chevron-up'} size={18} color={C.onSecondaryContainer} />
         </Pressable>
-        <Pressable onPress={() => shift(1)} style={[s.arrow, mode !== 'days' && { backgroundColor: 'transparent' }]} hitSlop={6} disabled={mode !== 'days'}>
+        <Pressable onPress={() => shift(1)} style={[s.arrow, mode !== 'days' && { backgroundColor: 'transparent' }]} hitSlop={6} disabled={mode !== 'days'} accessibilityRole="button" accessibilityLabel={t('a11y.nextMonth')}>
           <Ionicons name="chevron-forward" size={26} color={mode === 'days' ? C.text : 'transparent'} />
         </Pressable>
       </View>
@@ -107,6 +110,9 @@ export function Calendar({
                   <Pressable
                     key={iso}
                     disabled={!!off}
+                    accessibilityRole="button"
+                    accessibilityLabel={formatDate(iso)}
+                    accessibilityState={{ selected: sel, disabled: !!off }}
                     onPress={() => {
                       Haptics.selectionAsync();
                       onChange(iso);
@@ -142,6 +148,8 @@ export function Calendar({
                   Haptics.selectionAsync();
                 }}
                 style={[s.pick, y === year && s.sel]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: y === year }}
               >
                 <Text style={[s.pickText, y === year && { color: C.onPrimary }]}>{y}</Text>
               </Pressable>
@@ -162,6 +170,8 @@ export function Calendar({
                 Haptics.selectionAsync();
               }}
               style={[s.pick, i === month && s.sel]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: i === month }}
             >
               <Text style={[s.pickText, i === month && { color: C.onPrimary }]}>{m}</Text>
             </Pressable>
@@ -199,14 +209,14 @@ const useStyles = makeStyles((c) => ({
     borderRadius: R.full,
     backgroundColor: c.secondaryContainer,
   },
-  titleText: { fontSize: 18, fontWeight: '700', color: c.onSecondaryContainer },
+  titleText: { ...T.titleMedium, fontWeight: '700', color: c.onSecondaryContainer },
   row: { flexDirection: 'row' },
-  dow: { flex: 1, textAlign: 'center', fontSize: 13, fontWeight: '700', color: c.sub, paddingVertical: 6 },
+  dow: { flex: 1, textAlign: 'center', ...T.labelMedium, fontWeight: '700', color: c.sub, paddingVertical: 6 },
   cell: { flex: 1, aspectRatio: 1, margin: 2 },
   day: { alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
   today: { borderWidth: 2, borderColor: c.primary },
   sel: { backgroundColor: c.primary },
-  dayText: { fontSize: 17, fontWeight: '600', color: c.text, fontVariant: ['tabular-nums'] },
+  dayText: { ...T.bodyLarge, fontWeight: '600', color: c.text, fontVariant: ['tabular-nums'] },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 4 },
   pick: {
     width: '31%',
@@ -216,5 +226,5 @@ const useStyles = makeStyles((c) => ({
     justifyContent: 'center',
     backgroundColor: c.cardAlt,
   },
-  pickText: { fontSize: 16, fontWeight: '600', color: c.text },
+  pickText: { ...T.titleMedium, color: c.text },
 }));

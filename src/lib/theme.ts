@@ -96,10 +96,18 @@ export const PALETTES = Object.fromEntries(
 export const SEEDS = Object.fromEntries(THEME_COLORS.map((k) => [k, SCHEMES[k].seed])) as Record<ThemeColor, string>;
 
 /** Shape scale. `group`/`inner` are the segmented-list corners (outer 24, inner 4, 2dp gap). */
+/**
+ * On tablets and unfolded foldables, content stays at a readable width (M3: 840dp)
+ * and is centred; phones are narrower than this, so nothing changes there.
+ */
+export const CONTENT = { width: '100%', maxWidth: 840, alignSelf: 'center' } as const;
+
 export const R = { xs: 4, sm: 12, md: 16, lg: 20, xl: 28, xxl: 32, group: 24, inner: 4, gap: 2, full: 999 };
 
 /** Type scale (size / line height / weight). */
 export const T = {
+  displayLarge: { fontSize: 57, lineHeight: 64, fontWeight: '700' },
+  displayMedium: { fontSize: 45, lineHeight: 52, fontWeight: '700' },
   displaySmall: { fontSize: 36, lineHeight: 44, fontWeight: '700' },
   headlineLarge: { fontSize: 32, lineHeight: 40, fontWeight: '800' },
   headlineMedium: { fontSize: 28, lineHeight: 36, fontWeight: '800' },
@@ -112,6 +120,7 @@ export const T = {
   bodySmall: { fontSize: 12, lineHeight: 16 },
   labelLarge: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
   labelMedium: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
+  labelSmall: { fontSize: 11, lineHeight: 16, fontWeight: '600' },
 } as const;
 
 /** Reanimated springs (mass 1). Spatial ones may overshoot; effects do not. */

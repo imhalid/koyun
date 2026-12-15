@@ -1,21 +1,23 @@
 import Storage from 'expo-sqlite/kv-store';
 import { useSyncExternalStore } from 'react';
+import { en } from './en';
 import { kk } from './kk';
 import { ru } from './ru';
 import { tr, type ListKey, type Messages, type Plural, type PluralKey, type TextKey } from './tr';
 import { uz } from './uz';
 
-export type Lang = 'tr' | 'kk' | 'uz' | 'ru';
+export type Lang = 'tr' | 'en' | 'kk' | 'uz' | 'ru';
 
 /** Shown in the picker, each in its own language. */
 export const LANGS: { code: Lang; name: string }[] = [
   { code: 'tr', name: 'Türkçe' },
+  { code: 'en', name: 'English' },
   { code: 'kk', name: 'Қазақша' },
   { code: 'uz', name: 'Oʻzbekcha' },
   { code: 'ru', name: 'Русский' },
 ];
 
-const DICTS: Record<Lang, Messages> = { tr, kk, uz, ru };
+const DICTS: Record<Lang, Messages> = { tr, en, kk, uz, ru };
 const STORAGE_KEY = 'lang';
 
 const isLang = (x: unknown): x is Lang => typeof x === 'string' && x in DICTS;

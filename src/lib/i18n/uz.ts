@@ -77,6 +77,11 @@ export const uz: Messages = {
   'scan.newTap': 'Yangi · bosing',
   'scan.searching': 'Raqam qidirilmoqda…',
   'scan.manual': 'Qoʻlda kiritish',
+  'a11y.back': 'Orqaga',
+  'a11y.torch': 'Chiroq',
+  'a11y.prevMonth': 'Oldingi oy',
+  'a11y.nextMonth': 'Keyingi oy',
+  'a11y.pickYear': 'Yil va oyni tanlash',
 
   'herd.search': 'Birka raqamini qidirish',
   'herd.all': 'Hammasi',

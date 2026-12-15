@@ -14,7 +14,7 @@ export default function TabsLayout() {
   return (
     <Tabs
       tabBar={(props) => <FloatingTabBar {...props} />}
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.bg } }}
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.bg }, animation: 'fade' }}
     >
       <Tabs.Screen name="scan" options={{ title: t('tabs.scan') }} />
       <Tabs.Screen name="index" options={{ title: t('tabs.herd') }} />

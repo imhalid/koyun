@@ -213,7 +213,7 @@
   @media (max-height: 640px) { .chips { display: none; } }
   @media (max-height: 520px) { .stage { display: none; } main { grid-template-columns: 1fr; } .meta .note { display: none; } }
   @media (max-width: 820px) and (max-height: 700px) { .chips { display: none; } }
-  @media (max-width: 360px) { .seg button { min-width: 38px; padding: 0 8px; } }
+  @media (max-width: 400px) { .seg button { min-width: 36px; padding: 0 7px; } .controls { gap: 6px; } }
   /* landscape phones: icon beside the title, smaller type and buttons */
   @media (max-height: 520px) {
     .app { gap: 6px; }
@@ -234,6 +234,7 @@
     <div class="controls">
       <div class="seg" role="group" aria-label="Language" id="langs">
         <button data-lang="tr" lang="tr" title="Türkçe">TR</button>
+        <button data-lang="en" lang="en" title="English">EN</button>
         <button data-lang="kk" lang="kk" title="Қазақша">KK</button>
         <button data-lang="uz" lang="uz" title="Oʻzbekcha">UZ</button>
         <button data-lang="ru" lang="ru" title="Русский">RU</button>
@@ -300,16 +301,25 @@
     tr: {
       title: 'Koyun Takip: küpe okutarak sürü takibi',
       tagline: 'Küpeyi kameraya gösterin, hayvanın kaydı açılsın. Aşı ve doğum takibi, internet gerekmeden.',
-      f1: 'Küpe okutma', f2: 'Aşı ve doğum takibi', f3: 'İnternet gerekmez', f4: '4 dil · 8 tema',
+      f1: 'Küpe okutma', f2: 'Aşı ve doğum takibi', f3: 'İnternet gerekmez', f4: '5 dil · 8 tema',
       cta: 'Android için indir', source: 'Kaynak kodu', releases: 'Tüm sürümler',
       meta: 'Sürüm 1.0.0 · 82 MB · Android 8+',
       note: 'Kurulumda “bilinmeyen kaynaklar” izni istenebilir.',
       theme: { system: 'Tema: sistem', light: 'Tema: açık', dark: 'Tema: koyu' }
     },
+    en: {
+      title: 'Koyun Takip: herd tracking by ear tag',
+      tagline: 'Show the ear tag to the camera and the animal’s record opens. Vaccine and lambing tracking, no internet needed.',
+      f1: 'Ear tag scanning', f2: 'Vaccines and lambing', f3: 'Works offline', f4: '5 languages · 8 themes',
+      cta: 'Download for Android', source: 'Source code', releases: 'All releases',
+      meta: 'Version 1.0.0 · 82 MB · Android 8+',
+      note: 'Installing may ask you to allow “unknown sources”.',
+      theme: { system: 'Theme: system', light: 'Theme: light', dark: 'Theme: dark' }
+    },
     kk: {
       title: 'Koyun Takip — сырға арқылы табынды бақылау',
       tagline: 'Сырғаны камераға көрсетіңіз — малдың жазбасы ашылады. Екпе мен төлдеуді бақылау, интернетсіз.',
-      f1: 'Сырғаны сканерлеу', f2: 'Екпе мен төлдеу', f3: 'Интернетсіз жұмыс', f4: '4 тіл · 8 тақырып',
+      f1: 'Сырғаны сканерлеу', f2: 'Екпе мен төлдеу', f3: 'Интернетсіз жұмыс', f4: '5 тіл · 8 тақырып',
       cta: 'Android үшін жүктеу', source: 'Бастапқы код', releases: 'Барлық нұсқалар',
       meta: 'Нұсқа 1.0.0 · 82 МБ · Android 8+',
       note: 'Орнату кезінде «белгісіз көздер» рұқсаты сұралуы мүмкін.',
@@ -318,7 +328,7 @@
     uz: {
       title: 'Koyun Takip — birka orqali podani kuzatish',
       tagline: 'Birkani kameraga koʻrsating — hayvon yozuvi ochiladi. Emlash va qoʻzilashni kuzatish, internetsiz.',
-      f1: 'Birkani skanerlash', f2: 'Emlash va qoʻzilash', f3: 'Internetsiz ishlaydi', f4: '4 til · 8 mavzu',
+      f1: 'Birkani skanerlash', f2: 'Emlash va qoʻzilash', f3: 'Internetsiz ishlaydi', f4: '5 til · 8 mavzu',
       cta: 'Android uchun yuklab olish', source: 'Manba kodi', releases: 'Barcha versiyalar',
       meta: 'Versiya 1.0.0 · 82 MB · Android 8+',
       note: 'Oʻrnatishda “nomaʼlum manbalar” ruxsati soʻralishi mumkin.',
@@ -327,7 +337,7 @@
     ru: {
       title: 'Koyun Takip — учёт стада по бирке',
       tagline: 'Покажите бирку камере — откроется карточка животного. Учёт прививок и окотов, без интернета.',
-      f1: 'Сканирование бирки', f2: 'Прививки и окоты', f3: 'Без интернета', f4: '4 языка · 8 тем',
+      f1: 'Сканирование бирки', f2: 'Прививки и окоты', f3: 'Без интернета', f4: '5 языков · 8 тем',
       cta: 'Скачать для Android', source: 'Исходный код', releases: 'Все версии',
       meta: 'Версия 1.0.0 · 82 МБ · Android 8+',
       note: 'При установке может потребоваться разрешение «неизвестные источники».',

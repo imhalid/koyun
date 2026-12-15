@@ -145,6 +145,9 @@ export default function ScanScreen() {
           scaleTo={0.9}
           style={[s.roundBtn, torch && { backgroundColor: C.primaryContainer }]}
           hitSlop={8}
+          accessibilityRole="switch"
+          accessibilityLabel={t('a11y.torch')}
+          accessibilityState={{ checked: torch }}
         >
           <Ionicons
             name={torch ? 'flashlight' : 'flashlight-outline'}
@@ -245,9 +248,9 @@ const useStyles = makeStyles((c) => ({
     minWidth: 200,
     gap: 6,
   },
-  liveTag: { fontSize: 36, lineHeight: 44, fontWeight: '900', color: c.text, letterSpacing: 1, fontVariant: ['tabular-nums'] },
+  liveTag: { ...T.displaySmall, fontWeight: '900', color: c.text, letterSpacing: 1, fontVariant: ['tabular-nums'] },
   liveHintPill: { borderRadius: R.full, paddingHorizontal: 12, paddingVertical: 4 },
   liveHint: { ...T.labelLarge, fontWeight: '700' },
-  waiting: { color: 'rgba(255,255,255,0.85)', fontSize: 16, fontWeight: '600' },
+  waiting: { ...T.titleMedium, color: 'rgba(255,255,255,0.85)' },
   bottom: { position: 'absolute', left: 20, right: 20, flexDirection: 'row' },
 }));

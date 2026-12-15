@@ -3,7 +3,7 @@ import { BigButton, BigChoice, BigInput, Chips, DateContinue, DateStepBody, type
 import { addDays, GESTATION_DAYS, todayISO, type AnimalInput } from './db';
 import { formatDate } from './format';
 import { list, t } from './i18n';
-import { palette, type Accent } from './theme';
+import { T, palette, type Accent } from './theme';
 
 /**
  * One step per animal field. The register flow strings several together; the
@@ -100,7 +100,7 @@ export function fieldStep(
               }}
             />
             {expected && (
-              <Text style={{ fontSize: 17, fontWeight: '700', color: C.primary, textAlign: 'center' }}>
+              <Text style={{ ...T.titleMedium, fontWeight: '700', color: C.primary, textAlign: 'center' }}>
                 {t('field.expected', { date: formatDate(expected) })}
               </Text>
             )}
@@ -149,7 +149,7 @@ export function fieldStep(
             keyboardType="number-pad"
             returnKeyType="next"
             onSubmitEditing={() => d.mother_tag?.trim() && next()}
-            style={{ fontSize: 34, textAlign: 'center', fontVariant: ['tabular-nums'] }}
+            style={{ ...T.displaySmall, fontWeight: '400', textAlign: 'center', fontVariant: ['tabular-nums'] }}
           />
         ),
         footer: ({ next }) => <BigButton title={t('common.continue')} disabled={!d.mother_tag?.trim()} onPress={next} />,
@@ -168,7 +168,7 @@ export function fieldStep(
             onChangeText={(v) => set({ notes: v })}
             placeholder={t('common.notePlaceholder')}
             multiline
-            style={{ minHeight: 140, fontSize: 19, fontWeight: '500', paddingTop: 16, textAlignVertical: 'top' }}
+            style={{ minHeight: 140, ...T.titleLarge, fontWeight: '500', paddingTop: 16, textAlignVertical: 'top' }}
           />
         ),
         footer: ({ next }) => (
@@ -206,7 +206,7 @@ export function fieldStep(
             onChangeText={(v) => set({ tag: v.replace(/\s+/g, '').toUpperCase() })}
             keyboardType="number-pad"
             onSubmitEditing={() => d.tag && next()}
-            style={{ fontSize: 40, textAlign: 'center', fontVariant: ['tabular-nums'] }}
+            style={{ ...T.displayMedium, fontWeight: '400', textAlign: 'center', fontVariant: ['tabular-nums'] }}
           />
         ),
         footer: ({ next }) => <BigButton title={t('common.save')} disabled={!d.tag} onPress={next} />,

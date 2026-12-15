@@ -76,6 +76,11 @@ export const ru: Messages = {
   'scan.newTap': 'Новая · нажмите',
   'scan.searching': 'Ищем номер…',
   'scan.manual': 'Ввести вручную',
+  'a11y.back': 'Назад',
+  'a11y.torch': 'Фонарик',
+  'a11y.prevMonth': 'Предыдущий месяц',
+  'a11y.nextMonth': 'Следующий месяц',
+  'a11y.pickYear': 'Выбрать год и месяц',
 
   'herd.search': 'Поиск по номеру бирки',
   'herd.all': 'Все',

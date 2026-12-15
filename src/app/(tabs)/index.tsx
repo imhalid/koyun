@@ -7,7 +7,7 @@ import { AccentBadge, GroupItem, IconChip, LargeTitle, Press, useTabBarSpace } f
 import { listAnimals, todayISO, type AnimalRow } from '../../lib/db';
 import { formatAge, formatDue } from '../../lib/format';
 import { useI18n } from '../../lib/i18n';
-import { makeStyles, R, T, useTheme } from '../../lib/theme';
+import { CONTENT, makeStyles, R, T, useTheme } from '../../lib/theme';
 
 type Filter = 'all' | 'F' | 'M' | 'gone';
 
@@ -153,7 +153,7 @@ export default function HerdScreen() {
 }
 
 const useStyles = makeStyles((c) => ({
-  root: { flex: 1, backgroundColor: c.bg },
+  root: { flex: 1, backgroundColor: c.bg, ...CONTENT },
   top: { paddingBottom: 12, gap: 12 },
   search: {
     marginHorizontal: 16,
@@ -167,7 +167,7 @@ const useStyles = makeStyles((c) => ({
     paddingHorizontal: 18,
     minHeight: 56,
   },
-  searchInput: { flex: 1, fontSize: 17, color: c.text, paddingVertical: 8 },
+  searchInput: { flex: 1, ...T.bodyLarge, color: c.text, paddingVertical: 8 },
   filters: { flexDirection: 'row', gap: 8, paddingHorizontal: 16 },
   filter: {
     flexDirection: 'row',
@@ -181,7 +181,7 @@ const useStyles = makeStyles((c) => ({
     borderColor: c.cardBorder === 'transparent' ? c.line : c.cardBorder,
   },
   filterOn: { backgroundColor: c.secondaryContainer, borderColor: c.secondaryContainer },
-  filterText: { ...T.labelLarge, fontSize: 15, fontWeight: '700', color: c.text },
+  filterText: { ...T.labelLarge, fontWeight: '700', color: c.text },
   filterTextOn: { color: c.onSecondaryContainer },
   count: {
     minWidth: 24,
@@ -193,10 +193,10 @@ const useStyles = makeStyles((c) => ({
     backgroundColor: c.cardAlt,
   },
   countOn: { backgroundColor: c.primary },
-  countText: { fontSize: 12, fontWeight: '800', color: c.sub, fontVariant: ['tabular-nums'] },
+  countText: { ...T.labelMedium, fontWeight: '800', color: c.sub, fontVariant: ['tabular-nums'] },
   countTextOn: { color: c.onPrimary },
   row: { minHeight: 76 },
-  tag: { fontSize: 22, lineHeight: 28, fontWeight: '800', color: c.text, fontVariant: ['tabular-nums'] },
+  tag: { ...T.titleLarge, fontWeight: '800', color: c.text, fontVariant: ['tabular-nums'] },
   meta: { ...T.bodyMedium, color: c.sub },
   empty: { alignItems: 'center', gap: 16, paddingTop: 72, paddingHorizontal: 24 },
   emptyText: { ...T.bodyLarge, color: c.sub, textAlign: 'center' },

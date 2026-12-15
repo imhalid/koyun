@@ -92,6 +92,11 @@ export const tr = {
   'scan.newTap': 'Yeni · dokun',
   'scan.searching': 'Numara aranıyor…',
   'scan.manual': 'Elle gir',
+  'a11y.back': 'Geri',
+  'a11y.torch': 'Fener',
+  'a11y.prevMonth': 'Önceki ay',
+  'a11y.nextMonth': 'Sonraki ay',
+  'a11y.pickYear': 'Yıl ve ay seç',
 
   // herd tab
   'herd.search': 'Küpe no ara',

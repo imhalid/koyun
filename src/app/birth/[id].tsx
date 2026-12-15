@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { BigButton, BigChoice, BigInput, DateContinue, DateStepBody, Wizard, type StepDef } from '../../components/Wizard';
 import { addBirth, addDays, todayISO } from '../../lib/db';
 import { useI18n } from '../../lib/i18n';
+import { T } from '../../lib/theme';
 
 type B = { date: string; count: number; notes: string };
 
@@ -66,7 +67,7 @@ export default function AddBirthScreen() {
           onChangeText={(notes) => set({ notes })}
           placeholder={t('common.notePlaceholder')}
           multiline
-          style={{ minHeight: 120, fontSize: 19, fontWeight: '500', paddingTop: 16, textAlignVertical: 'top' }}
+          style={{ minHeight: 120, ...T.titleLarge, fontWeight: '500', paddingTop: 16, textAlignVertical: 'top' }}
         />
       ),
       footer: ({ next }) => <BigButton title={t('common.save')} disabled={!b.notes.trim()} onPress={next} />,

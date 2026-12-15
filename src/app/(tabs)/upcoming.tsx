@@ -16,7 +16,7 @@ import {
 import { dueTone, formatDate, formatDue } from '../../lib/format';
 import { useI18n } from '../../lib/i18n';
 import { Button, GroupItem, IconChip, LargeTitle, Press, SectionHeader, useTabBarSpace } from '../../components/ui';
-import { makeStyles, R, T, useTheme } from '../../lib/theme';
+import { CONTENT, makeStyles, R, T, useTheme } from '../../lib/theme';
 
 /** Only what needs attention soon; later dates sit behind a button. */
 const WINDOW_DAYS = 21;
@@ -180,13 +180,13 @@ function Row({ it, index, count, onDone }: { it: DueItem; index: number; count: 
 }
 
 const useStyles = makeStyles((c) => ({
-  root: { flex: 1, backgroundColor: c.bg },
+  root: { flex: 1, backgroundColor: c.bg, ...CONTENT },
   list: { paddingHorizontal: 16, paddingTop: 0, gap: 8, flexGrow: 1 },
   row: { paddingRight: 12, minHeight: 76 },
-  title: { ...T.titleMedium, fontSize: 17, color: c.text },
+  title: { ...T.titleMedium, color: c.text },
   tag: { fontWeight: '900', fontVariant: ['tabular-nums'] },
-  when: { fontSize: 15, lineHeight: 20, fontWeight: '700' },
-  last: { ...T.bodySmall, fontSize: 13, color: c.sub },
+  when: { ...T.labelLarge, fontWeight: '700' },
+  last: { ...T.bodyMedium, color: c.sub },
   doneBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -197,7 +197,7 @@ const useStyles = makeStyles((c) => ({
     minHeight: 44,
     maxWidth: 140,
   },
-  doneText: { color: c.onPrimary, fontWeight: '800', fontSize: 15, flexShrink: 1 },
+  doneText: { ...T.labelLarge, color: c.onPrimary, fontWeight: '800', flexShrink: 1 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 30 },
   emptyIcon: {
     width: 112,
@@ -210,7 +210,7 @@ const useStyles = makeStyles((c) => ({
     transform: [{ rotate: '8deg' }],
   },
   emptyTitle: { ...T.headlineSmall, color: c.text, textAlign: 'center' },
-  emptyText: { ...T.bodyLarge, fontSize: 15, color: c.sub, textAlign: 'center' },
+  emptyText: { ...T.bodyLarge, color: c.sub, textAlign: 'center' },
   toast: {
     position: 'absolute',
     left: 16,
@@ -223,5 +223,5 @@ const useStyles = makeStyles((c) => ({
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
-  toastText: { color: c.inverseOnSurface, fontSize: 15, fontWeight: '600', flex: 1 },
+  toastText: { ...T.bodyMedium, color: c.inverseOnSurface, fontWeight: '600', flex: 1 },
 }));
