@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/imhalid/koyun/releases/latest"><b>⬇️ Android APK'yı indir</b></a>
+  <a href="https://github.com/imhalid/koyun/releases/latest"><b>⬇️ Android APK'yı indir</b></a> · <a href="https://koyun.halid.dev"><b>🌐 koyun.halid.dev</b></a>
 </p>
 
 <p align="center">
@@ -62,6 +62,14 @@ Yerelde release APK:
 npx expo prebuild --platform android
 cd android && ./gradlew assembleRelease
 # çıktı: android/app/build/outputs/apk/release/app-release.apk
+```
+
+### Tanıtım sayfası
+
+[koyun.halid.dev](https://koyun.halid.dev) `site/` klasöründen yayınlanır (Cloudflare Workers, sadece statik dosyalar):
+
+```bash
+cd site && npm install && npx cf deploy
 ```
 
 ## Teknik
