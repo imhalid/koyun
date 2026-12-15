@@ -35,8 +35,10 @@
     --secondary-container: #D2E8D4; --on-secondary-container: #384B3D;
     --inverse: #2C322D; --shadow: rgba(0, 33, 14, .22);
     --blob: #B1F1C2; --blob-2: #D2E8D4;
-    --spring: cubic-bezier(.34, 1.56, .64, 1);   /* overshooting, like spatial springs */
-    --ease: cubic-bezier(.2, 0, 0, 1);            /* emphasized */
+    --spring: cubic-bezier(.34, 1.56, .64, 1);      /* spatial, overshoots: entrances and big moves only */
+    --spring-fast: cubic-bezier(.3, 1.2, .5, 1);     /* press feedback: barely overshoots */
+    --ease: cubic-bezier(.2, 0, 0, 1);               /* emphasized: shape and colour, never overshoots */
+    --state-hover: 8%; --state-press: 10%;           /* M3 state-layer opacities */
     color-scheme: light;
   }
   :root[data-theme="dark"] {
@@ -60,6 +62,7 @@
     transition: background-color .4s var(--ease), color .4s var(--ease);
   }
   .app {
+    max-width: 1440px; margin: 0 auto;
     height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto;
     padding: max(16px, env(safe-area-inset-top)) clamp(16px, 4vw, 48px) max(12px, env(safe-area-inset-bottom));
     gap: clamp(8px, 2vh, 20px);
@@ -78,18 +81,25 @@
     height: 40px; min-width: 44px; padding: 0 12px; border: 0; cursor: pointer;
     background: var(--card); color: var(--sub);
     border-radius: 4px;
-    transition: border-radius .35s var(--spring), background-color .25s var(--ease), color .25s var(--ease), transform .2s var(--spring);
+    position: relative;
+    transition: border-radius .3s var(--ease), background-color .2s var(--ease), color .2s var(--ease), transform .25s var(--spring-fast);
   }
+  /* 48px touch target around the 40px visual (M3) */
+  .seg button::before, .icon-btn::before { content: ''; position: absolute; inset: -4px 0; }
+  .icon-btn::before { inset: -4px; }
   .seg button:first-child { border-radius: 20px 4px 4px 20px; }
   .seg button:last-child { border-radius: 4px 20px 20px 4px; }
   .seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border-radius: 20px; }
-  .seg button:active { transform: scale(.94); border-radius: 12px; }
+  .seg button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--text) var(--state-hover), var(--card)); color: var(--text); }
+  .seg button:not([aria-pressed="true"]):active { background: color-mix(in srgb, var(--text) var(--state-press), var(--card)); border-radius: 12px; }
+  .seg button:active { transform: scale(.96); }
   .icon-btn {
-    width: 40px; height: 40px; border: 0; cursor: pointer; display: grid; place-items: center;
+    position: relative; width: 40px; height: 40px; border: 0; cursor: pointer; display: grid; place-items: center;
     border-radius: 20px; background: var(--card); color: var(--text);
-    transition: border-radius .35s var(--spring), transform .2s var(--spring), background-color .25s;
+    transition: border-radius .3s var(--ease), transform .25s var(--spring-fast), background-color .2s var(--ease);
   }
-  .icon-btn:active { transform: scale(.92); border-radius: 12px; }
+  .icon-btn:hover { background: color-mix(in srgb, var(--text) var(--state-hover), var(--card)); }
+  .icon-btn:active { transform: scale(.94); border-radius: 12px; background: color-mix(in srgb, var(--text) var(--state-press), var(--card)); }
   .icon-btn svg { width: 22px; height: 22px; }
 
   /* ---------- hero ---------- */
@@ -114,7 +124,7 @@
   .chip {
     display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 10px;
     border-radius: 18px; background: var(--secondary-container); color: var(--on-secondary-container);
-    font-size: 14px; font-weight: 600; white-space: nowrap;
+    font-size: 14px; font-weight: 500; white-space: nowrap;
   }
   .chip svg { width: 18px; height: 18px; flex: none; }
 
@@ -123,13 +133,16 @@
     display: inline-flex; align-items: center; justify-content: center; gap: 10px;
     height: 64px; padding: 0 30px; border-radius: 32px; text-decoration: none;
     font-size: 18px; font-weight: 750; letter-spacing: .1px;
-    transition: border-radius .4s var(--spring), transform .25s var(--spring), box-shadow .3s var(--ease), background-color .3s;
+    transition: border-radius .35s var(--ease), transform .25s var(--spring-fast), background-color .2s var(--ease);
   }
   .btn svg { width: 24px; height: 24px; }
-  .btn.primary { background: var(--primary); color: var(--on-primary); box-shadow: 0 8px 24px var(--shadow); }
+  .btn.primary { background: var(--primary); color: var(--on-primary); }
+  .btn.primary:hover { background: color-mix(in srgb, var(--on-primary) var(--state-hover), var(--primary)); }
+  .btn.primary:active { background: color-mix(in srgb, var(--on-primary) var(--state-press), var(--primary)); }
   .btn.tonal { background: var(--card); color: var(--text); height: 64px; padding: 0 24px; font-size: 16px; }
+  .btn.tonal:hover { background: color-mix(in srgb, var(--text) var(--state-hover), var(--card)); }
   .btn:hover { border-radius: 22px; }
-  .btn:active { transform: scale(.96); border-radius: 16px; }
+  .btn:active { transform: scale(.97); border-radius: 16px; }
   .btn:focus-visible, .seg button:focus-visible, .icon-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
   .meta { font-size: 13px; color: var(--sub); line-height: 1.5; }
   .meta b { color: var(--text); font-weight: 650; }
@@ -339,6 +352,7 @@
   function applyTheme() {
     var dark = pref === 'dark' || (pref === 'system' && mq.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelectorAll('meta[name=theme-color]').forEach(function (m) { m.content = dark ? '#101510' : '#EAEFE8'; m.removeAttribute('media'); });
     var b = document.getElementById('theme');
     b.innerHTML = ICONS[pref];
     b.title = b.ariaLabel = T[lang].theme[pref];
