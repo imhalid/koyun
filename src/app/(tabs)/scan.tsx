@@ -98,11 +98,15 @@ export default function ScanScreen() {
         <Text style={s.permTitle}>{t('scan.permTitle')}</Text>
         <Text style={s.permText}>{t('scan.permText')}</Text>
         <Button
-          title={canRequestPermission ? t('scan.allow') : t('scan.openSettings')}
+          title={canRequestPermission ? t('common.continue') : t('scan.openSettings')}
           onPress={() => (canRequestPermission ? requestPermission() : Linking.openSettings())}
           style={{ alignSelf: 'stretch' }}
         />
-        <Button title={t('scan.typeNumber')} kind="ghost" onPress={typeTag} />
+        {/* Apple's rule for a screen shown before the system alert: a single button,
+            not called "Allow". Typing the number comes back once the alert was answered. */}
+        {(Platform.OS === 'android' || !canRequestPermission) && (
+          <Button title={t('scan.typeNumber')} kind="ghost" onPress={typeTag} />
+        )}
       </View>
     );
   }

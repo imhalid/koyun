@@ -23,7 +23,8 @@ const REPEATS = [
   { value: '365', label: 'vaccine.in1y', days: 365 },
 ] as const;
 
-type V = { name: string; date: string; next_due: string | null; repeat: string | null };
+/** `typed`: what is in the text field; empty when a listed name was picked */
+type V = { name: string; typed: string; date: string; next_due: string | null; repeat: string | null };
 
 export default function AddVaccineScreen() {
   const db = useSQLiteContext();
@@ -35,7 +36,7 @@ export default function AddVaccineScreen() {
   const COMMON = list('vaccine.common');
   const [used, setUsed] = useState<string[]>([]);
   const names = [...used, ...COMMON.filter((c) => !used.includes(c))].slice(0, 10);
-  const [v, setV] = useState<V>({ name: '', date: todayISO(), next_due: null, repeat: null });
+  const [v, setV] = useState<V>({ name: '', typed: '', date: todayISO(), next_due: null, repeat: null });
   const latest = useRef(v);
   const set = (patch: Partial<V>) => {
     latest.current = { ...latest.current, ...patch };
@@ -56,13 +57,13 @@ export default function AddVaccineScreen() {
             columns={2}
             options={names.map((n) => ({ value: n, label: n }))}
             onPick={(name) => {
-              set({ name });
+              set({ name, typed: '' });
               next();
             }}
           />
           <BigInput
-            value={COMMON.includes(v.name) || names.includes(v.name) ? '' : v.name}
-            onChangeText={(name) => set({ name })}
+            value={v.typed}
+            onChangeText={(typed) => set({ name: typed, typed })}
             placeholder={t('vaccine.otherPlaceholder')}
             autoFocus={false}
             style={{ ...T.titleLarge, fontWeight: '400', marginTop: 8 }}
@@ -70,7 +71,7 @@ export default function AddVaccineScreen() {
         </>
       ),
       footer: ({ next }) =>
-        v.name.trim() && !names.includes(v.name) ? <BigButton title={t('common.continue')} onPress={next} /> : null,
+        v.typed.trim() ? <BigButton title={t('common.continue')} onPress={next} /> : null,
     },
     {
       key: 'date',

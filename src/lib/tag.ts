@@ -24,11 +24,19 @@ function fixToken(token: string) {
   return token.replace(/[A-Z|!]/g, (ch) => LOOKALIKE[ch] ?? ch);
 }
 
+/** "TR34" -> "34". Must run before `fixToken`, which would turn the T into a 1. */
+function dropCountry(token: string) {
+  if (!token.startsWith('TR')) return token;
+  const rest = token.slice(2);
+  const digits = (rest.match(/\d/g) ?? []).length;
+  return digits * 2 >= rest.length ? rest : token;
+}
+
 export function extractCandidates(text: string): string[] {
   const out = new Set<string>();
   for (const raw of text.split(/\n+/)) {
-    const line = raw.toUpperCase().replace(/^\s*TR\b/, ' ').replace(/[.,:;\-_/]/g, ' ');
-    const tokens = line.split(/\s+/).filter(Boolean).map(fixToken);
+    const line = raw.toUpperCase().replace(/[.,:;\-_/]/g, ' ');
+    const tokens = line.split(/\s+/).filter(Boolean).map(dropCountry).map(fixToken);
     // digit groups on one line belong together ("0012 3456" -> "00123456")
     const joined = tokens.map((t) => t.replace(/\D/g, '')).join('');
     if (joined.length >= MIN_TAG_DIGITS && joined.length <= MAX_TAG_DIGITS) out.add(joined);

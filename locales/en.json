@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "The camera is used to read ear tag numbers. Images are processed on your phone and are not saved."
+  }
+}

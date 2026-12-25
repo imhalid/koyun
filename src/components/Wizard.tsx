@@ -55,7 +55,8 @@ export function Wizard({
   initial = 0,
 }: {
   steps: StepDef[];
-  onFinish: () => void | Promise<void>;
+  /** Saves and leaves the screen; return false to stay (nothing saved). */
+  onFinish: () => void | false | Promise<void | false>;
   onExit: () => void;
   initial?: number;
 }) {
@@ -65,7 +66,14 @@ export function Wizard({
   const s = useStyles();
   const [index, setIndex] = useState(initial);
   const [dir, setDir] = useState(1);
+  // true while saving and after it, so a second tap can't save twice
   const busy = useRef(false);
+  useEffect(() => {
+    busy.current = false;
+    return () => {
+      busy.current = true;
+    };
+  }, []);
   const step = steps[Math.min(index, steps.length - 1)];
 
   const progress = useSharedValue((index + 1) / steps.length);
@@ -83,19 +91,21 @@ export function Wizard({
     if (busy.current) return;
     busy.current = true;
     try {
-      await live.current.onFinish();
-    } finally {
+      if ((await live.current.onFinish()) === false) busy.current = false;
+    } catch (e) {
       busy.current = false;
+      throw e;
     }
   }, []);
 
   const next = useCallback(() => {
-    if (busy.current) return;
     const { index: i, count } = live.current;
+    // a late second tap still holds the `next` of a step that was already left
+    if (busy.current || i !== index) return;
     if (i >= count - 1) return void finish();
     setDir(1);
     setIndex(i + 1);
-  }, [finish]);
+  }, [finish, index]);
 
   const back = useCallback(() => {
     if (index === 0) return onExit();
@@ -253,6 +263,8 @@ export function BigChoice<T extends string>({
   const s = useStyles();
   const { colors: c } = useTheme();
   const [picked, setPicked] = useState<T | null | undefined>(value);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const renderTile = (o: Choice<T>, i: number) => {
     const on = picked === o.value;
     const color = o.color ?? c.primary;
@@ -271,7 +283,9 @@ export function BigChoice<T extends string>({
           scaleTo={0.96}
           onPress={() => {
             setPicked(o.value);
-            setTimeout(() => onPick(o.value), 170);
+            // the last tap wins, a double tap picks once
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => onPick(o.value), 170);
           }}
           accessibilityRole="radio"
           accessibilityState={{ selected: on }}

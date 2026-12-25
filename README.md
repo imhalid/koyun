@@ -29,6 +29,8 @@
   - **Görünüm**: Sistem / Açık / Koyu.
   - **Renk**: 8 tema (Yeşil, Mavi, Mor, Turuncu, Turkuaz, Pembe, Kahverengi, Gri).
   - **Dil**: Türkçe, English, Қазақша, Oʻzbekcha, Русский. İlk açılışta telefonun dili seçilir.
+  - **Yedekleme**: bütün kayıtları tek bir JSON dosyasına yazar ve paylaşır; aynı dosya başka bir telefonda ya da yeni kurulumda geri yüklenir.
+  - **Hakkında**: [gizlilik politikası](https://koyun.halid.dev/gizlilik).
 
 Tasarım Material 3 Expressive çizgisinde: yüzen alt menü, gruplu kartlar, basınca şekil değiştiren yaylı düğmeler. Bütün veriler telefonda tutulur (SQLite).
 
@@ -38,7 +40,7 @@ Tasarım Material 3 Expressive çizgisinde: yüzen alt menü, gruplu kartlar, ba
 2. Telefonda açın. İlk seferde "bilinmeyen kaynaklardan yükleme" izni istenir.
 3. Android 8.0 ve üzeri gerekir. Kamera izni yalnızca küpe okumak için kullanılır.
 
-> APK şimdilik geliştirme (debug) anahtarıyla imzalıdır, bu yüzden Play Protect uyarı gösterebilir. İleride mağaza anahtarıyla imzalanan bir sürüme geçerken eski sürümü kaldırmak gerekebilir; bu da telefondaki kayıtları siler.
+> APK şimdilik geliştirme (debug) anahtarıyla imzalıdır, bu yüzden Play Protect uyarı gösterebilir. Mağaza sürümü başka bir anahtarla imzalanır; ona geçmek için eski sürümü kaldırmak gerekir ve bu, telefondaki kayıtları siler. Kaldırmadan önce **Ayarlar › Yedek al** ile yedek alın, yeni sürümde **Yedekten geri yükle** ile açın.
 
 ## Geliştirme
 
@@ -64,6 +66,17 @@ cd android && ./gradlew assembleRelease
 # çıktı: android/app/build/outputs/apk/release/app-release.apk
 ```
 
+### Mağaza derlemesi
+
+Ayarlar `eas.json` içinde. İlk seferde `eas init` projeyi Expo hesabına bağlar ve `app.json` dosyasına proje kimliğini yazar.
+
+```bash
+npx eas-cli@latest init
+npx eas-cli@latest build --profile production --platform all
+npx eas-cli@latest submit --profile production --platform android   # Play: dahili test kanalı
+npx eas-cli@latest submit --profile production --platform ios       # App Store Connect / TestFlight
+```
+
 ### Tanıtım sayfası
 
 [koyun.halid.dev](https://koyun.halid.dev) `site/` klasöründen yayınlanır (Cloudflare Workers, sadece statik dosyalar):
@@ -79,7 +92,8 @@ cd site && npm install && npx cf deploy
 - react-native-reanimated 4 (yay animasyonları)
 - Küpe numarası ayrıştırma ve oylama: `src/lib/tag.ts`
 - Veritabanı şeması ve sorgular: `src/lib/db.ts`
-- Diller: `src/lib/i18n/` (`tr.ts` kaynak; diğer diller TypeScript ile denetlenir, eksik anahtar derleme hatası verir)
+- Yedek dosyası: `src/lib/backup.ts`
+- Diller: `src/lib/i18n/` (`tr.ts` kaynak; diğer diller TypeScript ile denetlenir, eksik anahtar derleme hatası verir); iOS kamera izni metinleri `locales/`
 - Tema: `src/lib/theme.ts`, renk paletleri `src/lib/themes.ts` (`scripts/generate-themes.mjs` ile Material renk algoritmasından üretilir)
 - Uygulama ikonu: `scripts/generate-icon.mjs`
 

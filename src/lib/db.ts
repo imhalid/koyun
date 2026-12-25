@@ -22,6 +22,7 @@ export type Vaccine = {
   name: string;
   date: string;
   next_due: string | null;
+  /** 1 once a later dose of the same vaccine is recorded; see `syncDoses` */
   done_next: number;
 };
 
@@ -33,13 +34,20 @@ export type Birth = {
   notes: string | null;
 };
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 export async function migrate(db: SQLiteDatabase) {
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-  if ((row?.user_version ?? 0) >= SCHEMA_VERSION) return;
-  await db.execAsync(`
+  const version = row?.user_version ?? 0;
+  if (version >= SCHEMA_VERSION) return;
+  if (version < 1) await db.execAsync(CREATE_TABLES);
+  // 1 -> 2: doses added with "Aşı ekle" used to leave the older reminder overdue
+  if (version < 2) await db.execAsync(`UPDATE vaccines SET done_next = 1 WHERE done_next = 0 AND ${HAS_LATER_DOSE}`);
+  await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+}
+
+const CREATE_TABLES = `
     CREATE TABLE IF NOT EXISTS animals (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       tag TEXT NOT NULL UNIQUE,
@@ -70,9 +78,14 @@ export async function migrate(db: SQLiteDatabase) {
     CREATE INDEX IF NOT EXISTS idx_vacc_due ON vaccines(next_due) WHERE done_next = 0;
     CREATE INDEX IF NOT EXISTS idx_vacc_animal ON vaccines(animal_id);
     CREATE INDEX IF NOT EXISTS idx_births_animal ON births(animal_id);
-    PRAGMA user_version = ${SCHEMA_VERSION};
-  `);
-}
+`;
+
+/** True for a vaccine row when the same animal has a later record of the same vaccine. */
+const HAS_LATER_DOSE = `EXISTS (
+  SELECT 1 FROM vaccines n
+  WHERE n.animal_id = vaccines.animal_id AND n.name = vaccines.name
+    AND (n.date > vaccines.date OR (n.date = vaccines.date AND n.id > vaccines.id))
+)`;
 
 // ---------- Animals ----------
 
@@ -150,24 +163,46 @@ export function listVaccines(db: SQLiteDatabase, animalId: number) {
   );
 }
 
-export function addVaccine(
-  db: SQLiteDatabase,
-  v: { animal_id: number; name: string; date: string; next_due: string | null },
-) {
+/**
+ * Only the latest dose of a vaccine keeps its reminder. Run after every change,
+ * so a new dose closes the old reminder and deleting that dose brings it back.
+ */
+function syncDoses(db: SQLiteDatabase, animalId: number, name: string) {
   return db.runAsync(
+    `UPDATE vaccines SET done_next = ${HAS_LATER_DOSE} WHERE animal_id = ? AND name = ?`,
+    animalId,
+    name,
+  );
+}
+
+type VaccineInput = { animal_id: number; name: string; date: string; next_due: string | null };
+
+async function insertDose(db: SQLiteDatabase, v: VaccineInput) {
+  await db.runAsync(
     'INSERT INTO vaccines (animal_id, name, date, next_due) VALUES (?,?,?,?)',
     v.animal_id,
     v.name,
     v.date,
     v.next_due,
   );
+  await syncDoses(db, v.animal_id, v.name);
 }
 
-export function deleteVaccine(db: SQLiteDatabase, id: number) {
-  return db.runAsync('DELETE FROM vaccines WHERE id = ?', id);
+export function addVaccine(db: SQLiteDatabase, v: VaccineInput) {
+  return db.withTransactionAsync(() => insertDose(db, v));
 }
 
-/** Marks a due vaccine as given today and schedules the next one with the same interval. */
+export function deleteVaccine(db: SQLiteDatabase, v: Vaccine) {
+  return db.withTransactionAsync(async () => {
+    await db.runAsync('DELETE FROM vaccines WHERE id = ?', v.id);
+    await syncDoses(db, v.animal_id, v.name);
+  });
+}
+
+/**
+ * Marks a due vaccine as given today and schedules the next one with the same
+ * interval. Does nothing if it was already marked (a second tap).
+ */
 export async function completeVaccine(db: SQLiteDatabase, v: Vaccine, today: string) {
   let next: string | null = null;
   if (v.next_due) {
@@ -175,8 +210,9 @@ export async function completeVaccine(db: SQLiteDatabase, v: Vaccine, today: str
     if (interval > 0) next = addDays(today, interval);
   }
   await db.withTransactionAsync(async () => {
-    await db.runAsync('UPDATE vaccines SET done_next = 1 WHERE id = ?', v.id);
-    await addVaccine(db, { animal_id: v.animal_id, name: v.name, date: today, next_due: next });
+    const r = await db.runAsync('UPDATE vaccines SET done_next = 1 WHERE id = ? AND done_next = 0', v.id);
+    if (r.changes === 0) return;
+    await insertDose(db, { animal_id: v.animal_id, name: v.name, date: today, next_due: next });
   });
 }
 
@@ -280,6 +316,21 @@ export function addDays(iso: string, days: number) {
   const d = fromISO(iso);
   d.setDate(d.getDate() + days);
   return toISO(d);
+}
+
+/** Same day of the month `months` later (or earlier); the 31st falls back to the month's last day. */
+export function addMonths(iso: string, months: number) {
+  const d = fromISO(iso);
+  const last = new Date(d.getFullYear(), d.getMonth() + months + 1, 0);
+  return toISO(new Date(last.getFullYear(), last.getMonth(), Math.min(d.getDate(), last.getDate())));
+}
+
+/** Full calendar months from `a` to `b`. */
+export function monthsBetween(a: string, b: string) {
+  const x = fromISO(a);
+  const y = fromISO(b);
+  const months = (y.getFullYear() - x.getFullYear()) * 12 + y.getMonth() - x.getMonth();
+  return y.getDate() < x.getDate() ? months - 1 : months;
 }
 
 export function daysBetween(a: string, b: string) {

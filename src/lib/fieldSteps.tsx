@@ -1,6 +1,6 @@
 import { Text } from 'react-native';
 import { BigButton, BigChoice, BigInput, Chips, DateContinue, DateStepBody, type StepDef } from '../components/Wizard';
-import { addDays, GESTATION_DAYS, todayISO, type AnimalInput } from './db';
+import { addDays, addMonths, GESTATION_DAYS, todayISO, type AnimalInput } from './db';
 import { formatDate } from './format';
 import { list, t } from './i18n';
 import { T, palette, type Accent } from './theme';
@@ -17,6 +17,7 @@ export const commonBreeds = () => list('field.breeds');
 type Set = (patch: Partial<AnimalInput>) => void;
 
 const ago = (days: number) => addDays(todayISO(), -days);
+const monthsAgo = (months: number) => addMonths(todayISO(), -months);
 
 /** Choice colours from an accent of the current scheme. */
 const tint = (a: Accent) => ({ color: a.solid, soft: a.container, on: a.on });
@@ -61,11 +62,11 @@ export function fieldStep(
             max={todayISO()}
             quick={[
               { label: t('common.today'), iso: todayISO() },
-              { label: `~${t('age.months', { count: 6 })}`, iso: ago(182) },
-              { label: `~${t('age.years', { count: 1 })}`, iso: ago(365) },
-              { label: `~${t('age.years', { count: 2 })}`, iso: ago(730) },
-              { label: `~${t('age.years', { count: 3 })}`, iso: ago(1095) },
-              { label: `~${t('age.years', { count: 4 })}`, iso: ago(1461) },
+              { label: `~${t('age.months', { count: 6 })}`, iso: monthsAgo(6) },
+              { label: `~${t('age.years', { count: 1 })}`, iso: monthsAgo(12) },
+              { label: `~${t('age.years', { count: 2 })}`, iso: monthsAgo(24) },
+              { label: `~${t('age.years', { count: 3 })}`, iso: monthsAgo(36) },
+              { label: `~${t('age.years', { count: 4 })}`, iso: monthsAgo(48) },
             ]}
             onChange={(iso, advance) => {
               set({ birth_date: iso });

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Koyun Takip: Gizlilik politikası · Privacy policy</title>
+<meta name="description" content="Koyun Takip gizlilik politikası. Koyun Takip privacy policy.">
+<meta name="theme-color" content="#EAEFE8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101510" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="img/favicon.png">
+<script>
+  // theme and language are shared with the home page; the app adds ?lang=
+  (function () {
+    var LANGS = ['tr', 'en', 'kk', 'uz', 'ru'], get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    var theme = get('theme'), root = document.documentElement;
+    if (theme === 'dark' || theme === 'light') root.dataset.theme = theme;
+    var picks = [new URLSearchParams(location.search).get('lang'), get('lang')].concat(navigator.languages || []);
+    var lang = picks.map(function (l) { return (l || '').slice(0, 2).toLowerCase(); }).find(function (l) { return LANGS.indexOf(l) >= 0; }) || 'tr';
+    root.lang = root.dataset.lang = lang;
+  })();
+</script>
+<style>
+  /* same tokens as index.html */
+  :root { --bg: #EAEFE8; --card: #F6FBF3; --text: #181D18; --sub: #414942; --primary: #2D6A45; --on-primary: #FFFFFF; color-scheme: light; }
+  :root[data-theme="dark"] { --bg: #101510; --card: #262B27; --text: #DFE4DD; --sub: #C0C9BF; --primary: #95D5A7; --on-primary: #00391D; color-scheme: dark; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #101510; --card: #262B27; --text: #DFE4DD; --sub: #C0C9BF; --primary: #95D5A7; --on-primary: #00391D; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  .page { max-width: 720px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom)); }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+  .brand img { width: 36px; height: 36px; border-radius: 11px; }
+  nav { display: flex; gap: 2px; }
+  nav a { display: grid; place-items: center; min-width: 48px; height: 48px; padding: 0 8px; border-radius: 4px; background: var(--card); color: var(--sub); font-size: 13px; font-weight: 700; text-decoration: none; }
+  nav a:first-child { border-radius: 24px 4px 4px 24px; }
+  nav a:last-child { border-radius: 4px 24px 24px 4px; }
+  nav a[aria-current] { background: var(--primary); color: var(--on-primary); border-radius: 24px; }
+  article { background: var(--card); border-radius: 24px; padding: clamp(20px, 5vw, 40px); overflow-wrap: break-word; }
+  article + article { margin-top: 16px; }
+  /* one language at a time; without JavaScript all of them are shown */
+  [data-lang] article { display: none; }
+  [data-lang="tr"] #tr, [data-lang="en"] #en, [data-lang="kk"] #kk, [data-lang="uz"] #uz, [data-lang="ru"] #ru { display: block; }
+  h1 { font-size: 30px; line-height: 1.25; letter-spacing: -.4px; }
+  h2 { font-size: 18px; line-height: 1.4; margin-top: 24px; }
+  h2 + p { margin-top: 4px; color: var(--sub); }
+  .date { margin-top: 4px; font-size: 14px; color: var(--sub); }
+  .lead { margin-top: 16px; font-weight: 600; }
+  article a { color: var(--primary); }
+  a:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="brand" href="/"><img src="img/logo.png" alt="">Koyun Takip</a>
+    <nav aria-label="Language">
+      <a href="?lang=tr" lang="tr" title="Türkçe">TR</a><a href="?lang=en" lang="en" title="English">EN</a><a href="?lang=kk" lang="kk" title="Қазақша">KK</a><a href="?lang=uz" lang="uz" title="Oʻzbekcha">UZ</a><a href="?lang=ru" lang="ru" title="Русский">RU</a>
+    </nav>
+  </header>
+
+  <article lang="tr" id="tr">
+    <h1>Gizlilik politikası</h1>
+    <p class="date">Koyun Takip · Son güncelleme: 25 Aralık 2026</p>
+    <p class="lead">Kayıtlarınız telefonunuzda kalır. Hesap ve reklam yoktur. Tek istisna: küpe numarasını okuyan Google ML Kit, Google’a teknik kullanım verisi gönderir.</p>
+    <h2>Kayıtlarınız</h2>
+    <p>Girdiğiniz hayvan, aşı ve doğum bilgileri ile notlar yalnızca telefonunuzdaki veritabanında tutulur. Bize gönderilmez; biz bunları göremeyiz.</p>
+    <h2>Kamera</h2>
+    <p>Kamera yalnızca küpe numarasını okumak için kullanılır. Görüntüler telefonda anında işlenir; kaydedilmez ve hiçbir yere gönderilmez. İzni telefon ayarlarından kapatabilir, numarayı elle girebilirsiniz.</p>
+    <h2>Google ML Kit</h2>
+    <p>Numarayı okumak için Google’ın ML Kit kütüphanesi kullanılır. ML Kit; cihaz bilgisi, uygulamanın adı ve sürümü, kuruluma özel bir kimlik, performans ölçümleri ve hata kodlarını Google’a gönderir. Google bunları tanılama ve kullanım analizi için kullanır ve kendi gizlilik politikasına göre korur. Kamera görüntüleri ve kayıtlarınız bu verilerin içinde değildir. Ayrıntılar: <a href="https://developers.google.com/ml-kit/android-data-disclosure" rel="noopener">ML Kit veri açıklaması</a>, <a href="https://policies.google.com/privacy" rel="noopener">Google Gizlilik Politikası</a>.</p>
+    <h2>Yedekler</h2>
+    <p>“Yedek al” ile oluşan dosya yalnızca sizin seçtiğiniz uygulamaya ya da kişiye gider. Telefonunuzun kendi yedeklemesi (Google ya da iCloud) açıksa uygulamanın kayıtları o yedeğe de girebilir.</p>
+    <h2>Saklama ve silme</h2>
+    <p>Kayıtlar siz silene kadar telefonda kalır. Uygulamadan tek tek silebilirsiniz; uygulamayı kaldırınca telefondaki bütün kayıtlar silinir. Telefon yedeğindeki kopyaları Google ya da Apple hesabınızın ayarlarından silebilirsiniz.</p>
+    <h2>Çocuklar</h2>
+    <p>Uygulama çocuklara yönelik değildir ve bilerek çocuklardan bilgi toplamaz.</p>
+    <h2>Değişiklikler</h2>
+    <p>Bu politika değişirse yeni hali bu sayfada, yeni tarihle yayınlanır.</p>
+    <h2>İletişim</h2>
+    <p>Koyun Takip’in geliştiricisi: imhalid. Sorularınız ve talepleriniz için: <a href="https://github.com/imhalid/koyun/issues" rel="noopener">github.com/imhalid/koyun/issues</a>.</p>
+  </article>
+
+  <article lang="en" id="en">
+    <h1>Privacy policy</h1>
+    <p class="date">Koyun Takip · Last updated: 25 December 2026</p>
+    <p class="lead">Your records stay on your phone. There are no accounts and no ads. The one exception: Google ML Kit, which reads the tag number, sends technical usage data to Google.</p>
+    <h2>Your records</h2>
+    <p>The animals, vaccines, births and notes you enter are kept only in a database on your phone. They are not sent to us and we cannot see them.</p>
+    <h2>Camera</h2>
+    <p>The camera is used only to read ear tag numbers. Images are processed on the phone right away; they are not saved and not sent anywhere. You can turn the permission off in your phone’s settings and type numbers instead.</p>
+    <h2>Google ML Kit</h2>
+    <p>Numbers are read with Google’s ML Kit library. ML Kit sends Google device information, the app’s name and version, a per-installation identifier, performance measurements and error codes. Google uses them for diagnostics and usage analytics and protects them under its own privacy policy. Camera images and your records are not part of this data. Details: <a href="https://developers.google.com/ml-kit/android-data-disclosure" rel="noopener">ML Kit data disclosure</a>, <a href="https://policies.google.com/privacy" rel="noopener">Google Privacy Policy</a>.</p>
+    <h2>Backups</h2>
+    <p>A file made with “Back up” goes only to the app or person you choose. If your phone’s own backup (Google or iCloud) is on, the app’s records may be included in it.</p>
+    <h2>Keeping and deleting</h2>
+    <p>Records stay on the phone until you delete them. You can delete them one by one in the app; removing the app deletes all records on the phone. Copies in your phone’s backup can be deleted in your Google or Apple account settings.</p>
+    <h2>Children</h2>
+    <p>The app is not directed at children and does not knowingly collect information from them.</p>
+    <h2>Changes</h2>
+    <p>If this policy changes, the new version is published on this page with a new date.</p>
+    <h2>Contact</h2>
+    <p>Koyun Takip is developed by imhalid. For questions and requests: <a href="https://github.com/imhalid/koyun/issues" rel="noopener">github.com/imhalid/koyun/issues</a>.</p>
+  </article>
+
+  <article lang="kk" id="kk">
+    <h1>Құпиялық саясаты</h1>
+    <p class="date">Koyun Takip · Соңғы жаңарту: 2026 жылғы 25 желтоқсан</p>
+    <p class="lead">Жазбаларыңыз телефоныңызда қалады. Тіркелгі де, жарнама да жоқ. Жалғыз ерекшелік: сырға нөмірін оқитын Google ML Kit Google-ға техникалық пайдалану деректерін жібереді.</p>
+    <h2>Жазбаларыңыз</h2>
+    <p>Сіз енгізген мал, екпе, төл туралы деректер мен ескертпелер тек телефоныңыздағы дерекқорда сақталады. Олар бізге жіберілмейді, біз оларды көре алмаймыз.</p>
+    <h2>Камера</h2>
+    <p>Камера тек сырға нөмірін оқу үшін қолданылады. Кескіндер телефонда бірден өңделеді; сақталмайды және ешқайда жіберілмейді. Рұқсатты телефон баптауларынан өшіріп, нөмірді қолмен енгізе аласыз.</p>
+    <h2>Google ML Kit</h2>
+    <p>Нөмірді оқу үшін Google-дың ML Kit кітапханасы қолданылады. ML Kit Google-ға құрылғы туралы ақпаратты, қолданбаның атауы мен нұсқасын, орнатуға тән идентификаторды, өнімділік өлшемдерін және қате кодтарын жібереді. Google оларды диагностика мен пайдалануды талдау үшін қолданады және өз құпиялық саясатына сай қорғайды. Камера кескіндері мен жазбаларыңыз бұл деректерге кірмейді. Толығырақ: <a href="https://developers.google.com/ml-kit/android-data-disclosure" rel="noopener">ML Kit деректері туралы</a>, <a href="https://policies.google.com/privacy" rel="noopener">Google құпиялық саясаты</a>.</p>
+    <h2>Сақтық көшірмелер</h2>
+    <p>«Көшірме жасау» арқылы жасалған файл тек сіз таңдаған қолданбаға немесе адамға жіберіледі. Телефонның өз сақтық көшірмесі (Google немесе iCloud) қосулы болса, қолданба жазбалары оған да кіруі мүмкін.</p>
+    <h2>Сақтау және жою</h2>
+    <p>Жазбалар сіз жойғанша телефонда қалады. Оларды қолданбада бір-бірлеп жоюға болады; қолданбаны өшірсеңіз, телефондағы барлық жазба жойылады. Телефонның сақтық көшірмесіндегі деректерді Google немесе Apple тіркелгісінің баптауларынан жоюға болады.</p>
+    <h2>Балалар</h2>
+    <p>Қолданба балаларға арналмаған және олардан әдейі ақпарат жинамайды.</p>
+    <h2>Өзгерістер</h2>
+    <p>Саясат өзгерсе, жаңа нұсқасы осы бетте жаңа күнімен жарияланады.</p>
+    <h2>Байланыс</h2>
+    <p>Koyun Takip әзірлеушісі: imhalid. Сұрақтар мен өтініштер үшін: <a href="https://github.com/imhalid/koyun/issues" rel="noopener">github.com/imhalid/koyun/issues</a>.</p>
+  </article>
+
+  <article lang="uz" id="uz">
+    <h1>Maxfiylik siyosati</h1>
+    <p class="date">Koyun Takip · Oxirgi yangilanish: 2026-yil 25-dekabr</p>
+    <p class="lead">Yozuvlaringiz telefoningizda qoladi. Hisob ham, reklama ham yoʻq. Yagona istisno: birka raqamini oʻqiydigan Google ML Kit Google’ga texnik foydalanish maʼlumotlarini yuboradi.</p>
+    <h2>Yozuvlaringiz</h2>
+    <p>Siz kiritgan hayvon, emlash va tugʻish maʼlumotlari hamda izohlar faqat telefoningizdagi maʼlumotlar bazasida saqlanadi. Ular bizga yuborilmaydi va biz ularni koʻra olmaymiz.</p>
+    <h2>Kamera</h2>
+    <p>Kamera faqat birka raqamini oʻqish uchun ishlatiladi. Tasvirlar telefonda darhol qayta ishlanadi; saqlanmaydi va hech qayerga yuborilmaydi. Ruxsatni telefon sozlamalaridan oʻchirib, raqamni qoʻlda kiritishingiz mumkin.</p>
+    <h2>Google ML Kit</h2>
+    <p>Raqamni oʻqish uchun Google’ning ML Kit kutubxonasi ishlatiladi. ML Kit Google’ga qurilma maʼlumotlari, ilova nomi va versiyasi, oʻrnatishga xos identifikator, unumdorlik oʻlchovlari va xato kodlarini yuboradi. Google ulardan diagnostika va foydalanish tahlili uchun foydalanadi va oʻz maxfiylik siyosatiga muvofiq himoya qiladi. Kamera tasvirlari va yozuvlaringiz bu maʼlumotlarga kirmaydi. Batafsil: <a href="https://developers.google.com/ml-kit/android-data-disclosure" rel="noopener">ML Kit maʼlumotlari haqida</a>, <a href="https://policies.google.com/privacy" rel="noopener">Google maxfiylik siyosati</a>.</p>
+    <h2>Zaxira nusxalar</h2>
+    <p>“Nusxa olish” orqali yaratilgan fayl faqat siz tanlagan ilova yoki odamga yuboriladi. Telefonning oʻz zaxira nusxasi (Google yoki iCloud) yoqilgan boʻlsa, ilova yozuvlari unga ham kirishi mumkin.</p>
+    <h2>Saqlash va oʻchirish</h2>
+    <p>Yozuvlar siz oʻchirmaguningizcha telefonda qoladi. Ularni ilovada birma-bir oʻchirish mumkin; ilova olib tashlansa, telefondagi barcha yozuvlar oʻchadi. Telefon zaxirasidagi nusxalarni Google yoki Apple hisobingiz sozlamalaridan oʻchirish mumkin.</p>
+    <h2>Bolalar</h2>
+    <p>Ilova bolalarga moʻljallanmagan va ulardan bila turib maʼlumot toʻplamaydi.</p>
+    <h2>Oʻzgarishlar</h2>
+    <p>Siyosat oʻzgarsa, yangi matni shu sahifada yangi sana bilan eʼlon qilinadi.</p>
+    <h2>Aloqa</h2>
+    <p>Koyun Takip ishlab chiquvchisi: imhalid. Savol va soʻrovlar uchun: <a href="https://github.com/imhalid/koyun/issues" rel="noopener">github.com/imhalid/koyun/issues</a>.</p>
+  </article>
+
+  <article lang="ru" id="ru">
+    <h1>Политика конфиденциальности</h1>
+    <p class="date">Koyun Takip · Последнее обновление: 25 декабря 2026 г.</p>
+    <p class="lead">Ваши записи остаются на вашем телефоне. Нет ни учётных записей, ни рекламы. Единственное исключение: Google ML Kit, который считывает номер бирки, отправляет в Google технические данные об использовании.</p>
+    <h2>Ваши записи</h2>
+    <p>Сведения о животных, прививках и окотах, а также заметки хранятся только в базе данных на вашем телефоне. Они не отправляются нам, и мы не можем их видеть.</p>
+    <h2>Камера</h2>
+    <p>Камера используется только для считывания номера бирки. Изображения сразу обрабатываются на телефоне; они не сохраняются и никуда не отправляются. Разрешение можно отключить в настройках телефона и вводить номер вручную.</p>
+    <h2>Google ML Kit</h2>
+    <p>Номер считывается с помощью библиотеки Google ML Kit. ML Kit отправляет в Google сведения об устройстве, название и версию приложения, идентификатор установки, показатели производительности и коды ошибок. Google использует их для диагностики и анализа использования и защищает согласно своей политике конфиденциальности. Изображения с камеры и ваши записи в эти данные не входят. Подробнее: <a href="https://developers.google.com/ml-kit/android-data-disclosure" rel="noopener">о данных ML Kit</a>, <a href="https://policies.google.com/privacy" rel="noopener">Политика конфиденциальности Google</a>.</p>
+    <h2>Резервные копии</h2>
+    <p>Файл, созданный кнопкой «Создать копию», попадает только в выбранное вами приложение или к выбранному человеку. Если включено резервное копирование телефона (Google или iCloud), записи приложения могут попасть и туда.</p>
+    <h2>Хранение и удаление</h2>
+    <p>Записи хранятся на телефоне, пока вы их не удалите. Их можно удалять по одной в приложении; при удалении приложения удаляются все записи на телефоне. Копии в резервной копии телефона можно удалить в настройках аккаунта Google или Apple.</p>
+    <h2>Дети</h2>
+    <p>Приложение не предназначено для детей и сознательно не собирает их данные.</p>
+    <h2>Изменения</h2>
+    <p>Если политика изменится, новая версия появится на этой странице с новой датой.</p>
+    <h2>Контакты</h2>
+    <p>Разработчик Koyun Takip: imhalid. Вопросы и запросы: <a href="https://github.com/imhalid/koyun/issues" rel="noopener">github.com/imhalid/koyun/issues</a>.</p>
+  </article>
+</div>
+<script>
+  document.querySelector('nav a[lang="' + document.documentElement.lang + '"]').setAttribute('aria-current', 'page');
+</script>
+</body>
+</html>

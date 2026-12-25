@@ -18,6 +18,10 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# store credentials
+credentials.json
+*service-account*.json
+
 # Metro
 .metro-health-check*
 

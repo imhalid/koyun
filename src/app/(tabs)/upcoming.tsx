@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOutDown, FadeOutLeft, LinearTransition } from 'react-native-reanimated';
 import {
@@ -18,6 +18,9 @@ import { useI18n } from '../../lib/i18n';
 import { Button, GroupItem, IconChip, LargeTitle, Press, SectionHeader, useTabBarSpace } from '../../components/ui';
 import { CONTENT, makeStyles, R, T, useTheme } from '../../lib/theme';
 
+/** Rows slide up after "Yapıldı"; wait for that, so a double tap can't hit the next animal. */
+const SETTLE_MS = 350;
+
 /** Only what needs attention soon; later dates sit behind a button. */
 const WINDOW_DAYS = 21;
 
@@ -31,8 +34,10 @@ export default function UpcomingScreen() {
   const [showLater, setShowLater] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  const load = useCallback(() => {
-    listUpcoming(db).then(setItems);
+  const working = useRef(false);
+
+  const load = useCallback(async () => {
+    setItems(await listUpcoming(db));
   }, [db]);
 
   useFocusEffect(
@@ -66,9 +71,15 @@ export default function UpcomingScreen() {
   }, [items, lang]);
 
   const done = async (it: DueItem) => {
-    if (!it.vaccine) return;
+    if (!it.vaccine || working.current) return;
+    working.current = true;
     const today = todayISO();
-    await completeVaccine(db, it.vaccine, today);
+    try {
+      await completeVaccine(db, it.vaccine, today);
+      await load();
+    } finally {
+      setTimeout(() => (working.current = false), SETTLE_MS);
+    }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     const interval = it.vaccine.next_due ? daysBetween(it.vaccine.date, it.vaccine.next_due) : 0;
     setToast(
@@ -76,7 +87,6 @@ export default function UpcomingScreen() {
         ? t('upcoming.toastNext', { tag: it.tag, title: it.title, date: formatDate(addDays(today, interval)) })
         : t('upcoming.toastDone', { tag: it.tag, title: it.title }),
     );
-    load();
   };
 
   const shown = showLater && later.data.length ? [...groups, later] : groups;

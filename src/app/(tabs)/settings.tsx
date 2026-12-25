@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { ScrollView, Text, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
+import { DataSettings } from '../../components/DataSettings';
 import { Group, GroupItem, LargeTitle, Press, SectionHeader, useTabBarSpace } from '../../components/ui';
 import { LANGS, useI18n } from '../../lib/i18n';
 import { T, CONTENT, makeStyles, PALETTES, R, THEME_COLORS, useTheme, type ThemePref } from '../../lib/theme';
@@ -129,6 +130,8 @@ export default function SettingsScreen() {
             );
           })}
         </Group>
+
+        <DataSettings />
       </ScrollView>
     </View>
   );

@@ -9,8 +9,12 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "dev.halid.koyun",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "infoPlist": {
-        "NSCameraUsageDescription": "Küpe numarasını okutmak için kamera kullanılır."
+        "CFBundleAllowMixedLocalizations": true,
+        "NSCameraUsageDescription": "Küpe numarasını okutmak için kamera kullanılır. Görüntüler telefonda işlenir, kaydedilmez."
       }
     },
     "android": {
@@ -25,7 +29,19 @@
       "package": "dev.halid.koyun",
       "permissions": [
         "android.permission.CAMERA"
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
       ]
+    },
+    "locales": {
+      "tr": "./locales/tr.json",
+      "en": "./locales/en.json",
+      "kk": "./locales/kk.json",
+      "uz": "./locales/uz.json",
+      "ru": "./locales/ru.json"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -51,8 +67,24 @@
         }
       ],
       "expo-font",
-      "expo-localization",
-      "expo-system-ui"
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["tr", "en", "kk", "uz", "ru"]
+        }
+      ],
+      "expo-system-ui",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#EAEFE8",
+          "dark": {
+            "backgroundColor": "#101510"
+          }
+        }
+      ]
     ],
     "scheme": "koyun"
   }

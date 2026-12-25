@@ -54,7 +54,10 @@ export default function EditFieldScreen() {
         Number(id),
       );
     } catch (e) {
-      if (String(e).includes('UNIQUE')) return Alert.alert(t('edit.tagTaken'));
+      if (String(e).includes('UNIQUE')) {
+        Alert.alert(t('edit.tagTaken'));
+        return false;
+      }
       throw e;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);

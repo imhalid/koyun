@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Küpe numarasını okutmak için kamera kullanılır. Görüntüler telefonda işlenir, kaydedilmez."
+  }
+}

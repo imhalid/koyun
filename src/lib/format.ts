@@ -1,4 +1,4 @@
-import { daysBetween, fromISO, todayISO } from './db';
+import { daysBetween, fromISO, monthsBetween, todayISO } from './db';
 import { list, t } from './i18n';
 import { palette } from './theme';
 
@@ -17,10 +17,11 @@ export function formatDate(iso: string | null | undefined) {
 /** "3 yaş 2 ay", "5 ay", "12 gün" */
 export function formatAge(birth: string | null) {
   if (!birth) return null;
-  const days = daysBetween(birth, todayISO());
+  const today = todayISO();
+  const days = daysBetween(birth, today);
   if (days < 0) return null;
-  if (days < 31) return t('age.days', { count: days });
-  const months = Math.floor(days / 30.44);
+  const months = monthsBetween(birth, today);
+  if (months < 1) return t('age.days', { count: days });
   if (months < 12) return t('age.months', { count: months });
   const y = Math.floor(months / 12);
   const m = months % 12;

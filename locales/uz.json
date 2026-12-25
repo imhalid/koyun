@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Kamera birka raqamini oʻqish uchun ishlatiladi. Tasvirlar telefonda qayta ishlanadi va saqlanmaydi."
+  }
+}

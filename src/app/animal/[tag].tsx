@@ -211,7 +211,7 @@ export default function AnimalScreen() {
                     count={vaccines.length}
                     onLongPress={() =>
                       confirmDelete(t('animal.deleteVaccine', { name: v.name }), async () => {
-                        await deleteVaccine(db, v.id);
+                        await deleteVaccine(db, v);
                         load();
                       })
                     }
