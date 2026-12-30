@@ -4,7 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { Wizard } from '../../components/Wizard';
-import { breedNames, getAnimalById, saveAnimal, type AnimalInput } from '../../lib/db';
+import { breedNames, getAnimalById, listEwes, saveAnimal, type AnimalInput, type Ewe } from '../../lib/db';
 import { fieldStep, type FieldKey } from '../../lib/fieldSteps';
 import { useI18n } from '../../lib/i18n';
 import { useTheme } from '../../lib/theme';
@@ -17,17 +17,19 @@ export default function EditFieldScreen() {
   const { id, field } = useLocalSearchParams<{ id: string; field: FieldKey }>();
   const [d, setD] = useState<AnimalInput | null>(null);
   const [breeds, setBreeds] = useState<string[]>([]);
+  const [ewes, setEwes] = useState<Ewe[]>([]);
   // mirror of `d` that is current right away, so a save straight after a change sees it
   const latest = useRef<AnimalInput | null>(null);
 
   useEffect(() => {
-    getAnimalById(db, Number(id)).then((a) => {
+    Promise.all([getAnimalById(db, Number(id)), breedNames(db), listEwes(db)]).then(([a, breeds, ewes]) => {
       if (!a) return router.back();
+      setBreeds(breeds);
+      setEwes(ewes);
       const { id: _i, created_at: _c, ...rest } = a;
       latest.current = rest;
       setD(rest);
     });
-    breedNames(db).then(setBreeds);
   }, [db, id]);
 
   if (!d) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
@@ -37,7 +39,8 @@ export default function EditFieldScreen() {
     latest.current = { ...(latest.current ?? d), ...patch };
     setD(latest.current);
   };
-  const step = fieldStep(field, d, set, { breeds, editing: true });
+  const base = fieldStep(field, d, set, { breeds, ewes, editing: true });
+  const step = { ...base, action: base.action && { ...base.action, title: t('common.save') } };
 
   const finish = async () => {
     const d = latest.current ?? draftNow;

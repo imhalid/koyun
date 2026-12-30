@@ -2,8 +2,9 @@ import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useRef, useState } from 'react';
-import { BigButton, BigChoice, BigInput, DateContinue, DateStepBody, Wizard, type StepDef } from '../../components/Wizard';
+import { BigChoice, BigInput, DateStepBody, Wizard, type StepDef } from '../../components/Wizard';
 import { addBirth, addDays, todayISO } from '../../lib/db';
+import { formatDate } from '../../lib/format';
 import { useI18n } from '../../lib/i18n';
 import { T } from '../../lib/theme';
 
@@ -24,6 +25,7 @@ export default function AddBirthScreen() {
     {
       key: 'date',
       title: t('birth.whenTitle'),
+      answer: formatDate(b.date),
       render: ({ next }) => (
         <DateStepBody
           value={b.date}
@@ -39,7 +41,7 @@ export default function AddBirthScreen() {
           }}
         />
       ),
-      footer: ({ next }) => <DateContinue value={b.date} onPress={next} />,
+      action: { ready: true },
     },
     {
       key: 'count',
@@ -70,7 +72,7 @@ export default function AddBirthScreen() {
           style={{ minHeight: 120, ...T.titleLarge, fontWeight: '500', paddingTop: 16, textAlignVertical: 'top' }}
         />
       ),
-      footer: ({ next }) => <BigButton title={t('common.save')} disabled={!b.notes.trim()} onPress={next} />,
+      action: { ready: !!b.notes.trim(), title: t('common.save') },
     },
   ];
 

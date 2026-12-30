@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { BigButton, BigInput, Wizard, type StepDef } from '../../components/Wizard';
-import { breedNames, getAnimalByTag, saveAnimal, type AnimalInput } from '../../lib/db';
+import { breedNames, getAnimalByTag, listEwes, saveAnimal, type AnimalInput, type Ewe } from '../../lib/db';
 import { fieldStep } from '../../lib/fieldSteps';
 import { useI18n } from '../../lib/i18n';
 import { IconChip } from '../../components/ui';
@@ -38,6 +38,7 @@ export default function RegisterScreen() {
   const [known, setKnown] = useState<boolean | null>(null);
   const [editingTag, setEditingTag] = useState(manual);
   const [breeds, setBreeds] = useState<string[]>([]);
+  const [ewes, setEwes] = useState<Ewe[]>([]);
   // current right away, so "Atla" followed by save sees the cleared value
   const latest = useRef(d);
   const set = (patch: Partial<AnimalInput>) => {
@@ -49,6 +50,7 @@ export default function RegisterScreen() {
 
   useEffect(() => {
     breedNames(db).then(setBreeds);
+    listEwes(db).then(setEwes);
     if (d.tag) getAnimalByTag(db, d.tag).then((a) => setKnown(!!a));
     // only on mount; tag edits are checked when confirmed
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -115,7 +117,7 @@ export default function RegisterScreen() {
     fieldStep('birth_date', d, set),
     ...(d.sex === 'F' ? [fieldStep('mating_date', d, set)] : []),
     fieldStep('breed', d, set, { breeds }),
-    fieldStep('mother_tag', d, set),
+    fieldStep('mother_tag', d, set, { ewes }),
     fieldStep('notes', d, set),
   ];
 

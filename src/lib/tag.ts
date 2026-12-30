@@ -106,3 +106,16 @@ export class TagVoter {
     this.hits.clear();
   }
 }
+
+/**
+ * Animals whose tag contains the digits typed so far. The whole number comes
+ * first, then matches at the end: people remember the last digits of a tag.
+ */
+export function completeTag<A extends { tag: string }>(typed: string, animals: A[], limit: number): A[] {
+  if (!typed) return [];
+  const rank = (tag: string) => (tag === typed ? 0 : tag.endsWith(typed) ? 1 : tag.startsWith(typed) ? 2 : 3);
+  return animals
+    .filter((a) => a.tag.includes(typed))
+    .sort((a, b) => rank(a.tag) - rank(b.tag))
+    .slice(0, limit);
+}

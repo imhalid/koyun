@@ -18,7 +18,6 @@ import Animated, {
   ZoomIn,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatDate } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { CONTENT, makeStyles, R, T, useTheme } from '../lib/theme';
 import { Calendar } from './Calendar';
@@ -31,13 +30,17 @@ export type StepDef = {
   key: string;
   title: string;
   hint?: string;
+  /** what was picked so far, shown in place of the hint */
+  answer?: string | null;
   /** shows a big "Atla" button that moves on without an answer */
   skip?: boolean;
   /** called when "Atla" is pressed, before moving on */
   onSkip?: () => void;
   skipLabel?: string;
   render: (ctx: StepCtx) => ReactNode;
-  /** bottom area above "Atla", e.g. a "Devam" button for typed answers */
+  /** "Devam" button at the bottom, waiting until there is an answer */
+  action?: { ready: boolean; title?: string };
+  /** own bottom area instead of `action` */
   footer?: (ctx: StepCtx) => ReactNode;
 };
 
@@ -153,30 +156,49 @@ export function Wizard({
               showsVerticalScrollIndicator={false}
             >
               <Text style={s.title}>{step.title}</Text>
-              {step.hint ? <Text style={s.hint}>{step.hint}</Text> : null}
+              {step.answer ? (
+                <Text style={[s.hint, s.answer]} accessibilityLiveRegion="polite">
+                  {step.answer}
+                </Text>
+              ) : step.hint ? (
+                <Text style={s.hint}>{step.hint}</Text>
+              ) : null}
               <View style={{ marginTop: 24, gap: 12 }}>{step.render(ctx)}</View>
             </ScrollView>
           </Animated.View>
         </View>
 
-        {(step.footer || step.skip) && (
+        {(step.footer || step.action || step.skip) && (
           <Animated.View
             key={`${step.key}-foot`}
             entering={FadeIn.duration(200).delay(120)}
             exiting={FadeOut.duration(100)}
             style={[s.foot, { paddingBottom: Math.max(insets.bottom, 12) + 4 }]}
           >
-            {step.footer?.(ctx)}
             {step.skip && (
-              <BigButton
-                title={step.skipLabel ?? t('common.skip')}
-                kind="ghost"
-                onPress={() => {
-                  step.onSkip?.();
-                  next();
-                }}
-              />
+              <View style={{ flex: 2 }}>
+                <BigButton
+                  title={step.skipLabel ?? t('common.skip')}
+                  kind="secondary"
+                  shape={step.action ? 'start' : 'pill'}
+                  onPress={() => {
+                    step.onSkip?.();
+                    next();
+                  }}
+                />
+              </View>
             )}
+            {step.action && (
+              <View style={{ flex: 3 }}>
+                <BigButton
+                  title={step.action.title ?? t('common.continue')}
+                  disabled={!step.action.ready}
+                  shape={step.skip ? 'end' : 'pill'}
+                  onPress={next}
+                />
+              </View>
+            )}
+            {step.footer && <View style={{ flex: 1 }}>{step.footer(ctx)}</View>}
           </Animated.View>
         )}
       </KeyboardAvoidingView>
@@ -208,7 +230,9 @@ export function BigButton({
   shape?: 'pill' | 'start' | 'end';
 }) {
   const s = useStyles();
-  const { bg, fg } = useButtonColors(kind);
+  const { colors: c } = useTheme();
+  const colors = useButtonColors(kind);
+  const { bg, fg } = disabled ? { bg: c.cardAlt, fg: c.disabled } : colors;
   const o = 32;
   const i = 6;
   const radius =
@@ -222,13 +246,13 @@ export function BigButton({
       onPress={onPress}
       style={[
         s.big,
-        { backgroundColor: bg, opacity: disabled ? 0.38 : 1 },
-        kind === 'ghost' && { minHeight: 52 },
+        { backgroundColor: bg },
+        shape !== 'pill' && { paddingHorizontal: 12 },
         style,
       ]}
     >
       {icon && <Ionicons name={icon} size={24} color={fg} />}
-      <Text style={[s.bigText, { color: fg }, kind === 'ghost' && T.titleMedium]} numberOfLines={2}>
+      <Text style={[s.bigText, shape !== 'pill' && s.bigTextHalf, { color: fg }]} numberOfLines={2}>
         {title}
       </Text>
     </Press>
@@ -331,6 +355,54 @@ export function BigChoice<T extends string>({
   );
 }
 
+/** Equal cells edge to edge, in line with whatever is above and below them. */
+export function PickGrid({
+  items,
+  value,
+  onPick,
+  columns: most,
+}: {
+  items: { label: string; value: string }[];
+  value?: string | null;
+  onPick: (value: string) => void;
+  columns: 2 | 3;
+}) {
+  const s = useStyles();
+  const columns = Math.min(most, items.length);
+  const rows: (typeof items)[] = [];
+  for (let i = 0; i < items.length; i += columns) rows.push(items.slice(i, i + columns));
+  return (
+    <View style={s.grid}>
+      {rows.map((row) => (
+        <View key={row[0].label} style={s.gridRow}>
+          {row.map((it) => {
+            const on = it.value === value;
+            return (
+              <View key={it.label} style={{ flex: 1 }}>
+                <Press
+                  haptic="medium"
+                  radius={R.lg}
+                  pressedRadius={R.sm}
+                  scaleTo={0.95}
+                  onPress={() => onPick(it.value)}
+                  style={[s.gridCell, on && s.gridOn]}
+                  accessibilityState={{ selected: on }}
+                >
+                  <Text style={[s.gridText, on && s.gridOnText]} numberOfLines={2}>
+                    {it.label}
+                  </Text>
+                </Press>
+              </View>
+            );
+          })}
+          {/* keeps a short last row in its columns */}
+          {row.length < columns && <View style={{ flex: columns - row.length, marginLeft: (columns - row.length - 1) * GRID_GAP }} />}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /** Quick picks on top, the full calendar under them. */
 export function DateStepBody({
   value,
@@ -345,46 +417,62 @@ export function DateStepBody({
   min?: string;
   max?: string;
 }) {
-  const s = useStyles();
   return (
     <>
       {quick.length > 0 && (
-        <View style={s.quick}>
-          {quick.map((q) => {
-            const on = q.iso === value;
-            return (
-              <Press
-                key={q.label}
-                haptic="medium"
-                radius={R.full}
-                pressedRadius={R.sm}
-                scaleTo={0.94}
-                onPress={() => onChange(q.iso, true)}
-                style={[s.quickBtn, on && s.quickOn]}
-                accessibilityState={{ selected: on }}
-              >
-                {on && <Ionicons name="checkmark" size={18} style={s.quickOnText} />}
-                <Text style={[s.quickText, on && s.quickOnText]}>{q.label}</Text>
-              </Press>
-            );
-          })}
-        </View>
+        <PickGrid
+          items={quick.map((q) => ({ label: q.label, value: q.iso }))}
+          value={value}
+          onPick={(iso) => onChange(iso, true)}
+          columns={quick.length % 3 === 0 ? 3 : 2}
+        />
       )}
       <Calendar value={value} onChange={(iso) => onChange(iso, false)} min={min} max={max} />
     </>
   );
 }
 
-/** "Devam · 14 Ara 2026" under a calendar once a day is picked. */
-export function DateContinue({ value, onPress }: { value: string | null; onPress: () => void }) {
-  const { t } = useI18n();
+/** Lower case without accents and Turkish dots, so "kivircik" finds "Kıvırcık". */
+const fold = (x: string) =>
+  x
+    .replace(/[Iİı]/g, 'i')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+/** A name typed on top or picked from the grid below, which narrows down while typing. */
+export function PickOrType({
+  items,
+  value,
+  onType,
+  onPick,
+  placeholder,
+}: {
+  items: string[];
+  value: string | null;
+  onType: (text: string) => void;
+  onPick: (name: string) => void;
+  placeholder: string;
+}) {
+  // a picked name is marked in the grid instead, so all others stay in view
+  const [typed, setTyped] = useState(value && !items.includes(value) ? value : '');
+  const shown = items.filter((x) => fold(x).includes(fold(typed.trim())));
   return (
-    <BigButton
-      title={value ? t('common.continueDate', { date: formatDate(value) }) : t('common.pickDay')}
-      disabled={!value}
-      onPress={onPress}
-      icon={value ? 'arrow-forward' : undefined}
-    />
+    <>
+      <BigInput
+        value={typed}
+        onChangeText={(text) => {
+          setTyped(text);
+          onType(text);
+        }}
+        placeholder={placeholder}
+        autoFocus={false}
+        autoCapitalize="words"
+        autoCorrect={false}
+        style={{ textAlign: 'center' }}
+      />
+      <PickGrid items={shown.map((x) => ({ label: x, value: x }))} value={value} onPick={onPick} columns={2} />
+    </>
   );
 }
 
@@ -405,31 +493,7 @@ export function BigInput(props: React.ComponentProps<typeof TextInput>) {
   );
 }
 
-export function Chips({ items, value, onPick }: { items: string[]; value?: string; onPick: (v: string) => void }) {
-  const s = useStyles();
-  return (
-    <View style={s.quick}>
-      {items.map((it) => {
-        const on = it === value;
-        return (
-          <Press
-            key={it}
-            haptic="select"
-            radius={R.full}
-            pressedRadius={R.sm}
-            scaleTo={0.94}
-            onPress={() => onPick(it)}
-            style={[s.quickBtn, on && s.chipOn]}
-            accessibilityState={{ selected: on }}
-          >
-            {on && <Ionicons name="checkmark" size={18} style={s.chipOnText} />}
-            <Text style={[s.quickText, on && s.chipOnText]}>{it}</Text>
-          </Press>
-        );
-      })}
-    </View>
-  );
-}
+const GRID_GAP = 8;
 
 const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.bg, ...CONTENT },
@@ -457,9 +521,10 @@ const useStyles = makeStyles((c) => ({
   countText: { ...T.labelLarge, fontWeight: '800', color: c.sub, fontVariant: ['tabular-nums'] },
   stage: { flex: 1, overflow: 'hidden' },
   body: { padding: 20, paddingTop: 20, paddingBottom: 24 },
-  title: { ...T.headlineLarge, color: c.text, letterSpacing: -0.4 },
-  hint: { ...T.bodyLarge, color: c.sub, marginTop: 8 },
-  foot: { paddingHorizontal: 20, paddingTop: 8, gap: 4, backgroundColor: c.bg },
+  title: { ...T.headlineLarge, color: c.text, letterSpacing: -0.4, textAlign: 'center' },
+  hint: { ...T.bodyLarge, color: c.sub, marginTop: 8, textAlign: 'center' },
+  answer: { color: c.primary, fontWeight: '700' },
+  foot: { flexDirection: 'row', paddingHorizontal: 20, paddingTop: 8, gap: 4, backgroundColor: c.bg },
   big: {
     minHeight: 64,
     alignItems: 'center',
@@ -469,6 +534,7 @@ const useStyles = makeStyles((c) => ({
     paddingHorizontal: 24,
   },
   bigText: { ...T.titleLarge, fontWeight: '800', textAlign: 'center', flexShrink: 1 },
+  bigTextHalf: { fontSize: 18, lineHeight: 24 },
   choices: { gap: 10 },
   choiceRow: { flexDirection: 'row', gap: 10 },
   tile: {
@@ -482,28 +548,27 @@ const useStyles = makeStyles((c) => ({
     alignItems: 'center',
     gap: 14,
   },
-  tile2: { minHeight: 104, flexDirection: 'column', justifyContent: 'center', paddingHorizontal: 10, gap: 10 },
+  tile2: { minHeight: 136, flexDirection: 'column', justifyContent: 'center', paddingHorizontal: 10, gap: 12 },
   tileIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   tileLabel2: { alignItems: 'center', alignSelf: 'stretch' },
   tileText: { ...T.titleLarge, fontWeight: '800', color: c.text },
-  tileText2: { ...T.titleMedium, fontWeight: '800', textAlign: 'center' },
+  tileText2: { ...T.headlineSmall, fontWeight: '800', textAlign: 'center' },
   tileSub: { ...T.bodyLarge, color: c.sub, marginTop: 2 },
-  quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  quickBtn: {
-    paddingHorizontal: 18,
-    minHeight: 48,
-    flexDirection: 'row',
+  grid: { gap: GRID_GAP },
+  gridRow: { flexDirection: 'row', gap: GRID_GAP },
+  gridCell: {
+    minHeight: 56,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
     backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: c.cardBorder === 'transparent' ? c.line : c.cardBorder,
+    borderColor: c.cardBorder === 'transparent' ? c.card : c.cardBorder,
   },
-  quickText: { ...T.titleMedium, fontWeight: '700', color: c.text },
-  quickOn: { backgroundColor: c.primary, borderColor: c.primary },
-  quickOnText: { color: c.onPrimary },
-  chipOn: { backgroundColor: c.secondaryContainer, borderColor: c.secondaryContainer },
-  chipOnText: { color: c.onSecondaryContainer },
+  gridText: { ...T.titleMedium, lineHeight: 20, fontWeight: '700', color: c.text, textAlign: 'center' },
+  gridOn: { backgroundColor: c.primary, borderColor: c.primary },
+  gridOnText: { color: c.onPrimary },
   input: {
     minHeight: 68,
     borderRadius: R.lg,

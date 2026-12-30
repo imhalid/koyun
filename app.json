@@ -14,7 +14,30 @@
       },
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
-        "NSCameraUsageDescription": "Küpe numarasını okutmak için kamera kullanılır. Görüntüler telefonda işlenir, kaydedilmez."
+        "UTExportedTypeDeclarations": [
+          {
+            "UTTypeIdentifier": "dev.halid.koyun.records",
+            "UTTypeDescription": "Koyun Takip",
+            "UTTypeConformsTo": ["public.data"],
+            "UTTypeTagSpecification": { "public.filename-extension": ["koyun"] }
+          }
+        ],
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "Koyun Takip",
+            "CFBundleTypeRole": "Editor",
+            "LSHandlerRank": "Owner",
+            "LSItemContentTypes": ["dev.halid.koyun.records"]
+          },
+          {
+            "CFBundleTypeName": "JSON",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": ["public.json"]
+          }
+        ],
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSCameraUsageDescription": "Küpe numarasını ve başka bir telefondan gönderilen kayıtların kodunu okumak için kamera kullanılır. Görüntüler telefonda işlenir, kaydedilmez."
       }
     },
     "android": {
@@ -27,6 +50,17 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "dev.halid.koyun",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "category": ["DEFAULT"],
+          "data": [
+            { "scheme": "content", "mimeType": "application/octet-stream" },
+            { "scheme": "content", "mimeType": "application/json" },
+            { "scheme": "content", "mimeType": "text/json" }
+          ]
+        }
+      ],
       "permissions": [
         "android.permission.CAMERA"
       ],
@@ -74,6 +108,7 @@
         }
       ],
       "expo-system-ui",
+      "./plugins/with-fresh-launch",
       [
         "expo-splash-screen",
         {

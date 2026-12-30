@@ -29,7 +29,8 @@
   - **Görünüm**: Sistem / Açık / Koyu.
   - **Renk**: 8 tema (Yeşil, Mavi, Mor, Turuncu, Turkuaz, Pembe, Kahverengi, Gri).
   - **Dil**: Türkçe, English, Қазақша, Oʻzbekcha, Русский. İlk açılışta telefonun dili seçilir.
-  - **Yedekleme**: bütün kayıtları tek bir JSON dosyasına yazar ve paylaşır; aynı dosya başka bir telefonda ya da yeni kurulumda geri yüklenir.
+  - **Başka telefona gönder**: kayıtları ekranda hareketli bir QR kod dizisi olarak gösterir; diğer telefon (iPhone ya da Android) uygulamanın **Okut** sekmesini koda tutunca hepsini alır. İnternet ya da hesap gerekmez. Telefon uzaktaysa **Dosya olarak gönder** aynı kayıtları WhatsApp gibi bir uygulamayla yollar; karşı taraf dosyaya dokunup Koyun Takip ile açar ve **Kayıtları ekle**’ye basar. Alan telefondaki kayıtlar silinmez; aynı hayvan iki telefonda da varsa son düzenlenen geçerli olur. Sürü ekranının sağ üstündeki düğmeden de açılır.
+  - **Yedekleme**: bütün kayıtları tek bir `.koyun` dosyasına (içi JSON) yazar ve paylaşır; dosyaya dokununca başka bir telefonda ya da yeni kurulumda uygulama açılır. **Yedekten geri yükle** kayıtları eklemeyi ya da telefondakilerin yerine koymayı sorar.
   - **Hakkında**: [gizlilik politikası](https://koyun.halid.dev/gizlilik).
 
 Tasarım Material 3 Expressive çizgisinde: yüzen alt menü, gruplu kartlar, basınca şekil değiştiren yaylı düğmeler. Bütün veriler telefonda tutulur (SQLite).
@@ -92,7 +93,9 @@ cd site && npm install && npx cf deploy
 - react-native-reanimated 4 (yay animasyonları)
 - Küpe numarası ayrıştırma ve oylama: `src/lib/tag.ts`
 - Veritabanı şeması ve sorgular: `src/lib/db.ts`
-- Yedek dosyası: `src/lib/backup.ts`
+- Yedek dosyası ve iki telefonun kayıtlarını birleştirme: `src/lib/backup.ts`
+- Telefondan telefona aktarım: `src/lib/transfer.ts` (kod biçimi), `src/app/send.tsx` (gönderen), `src/app/(tabs)/scan.tsx` (alan)
+- Dosyayla gönderme ve gelen dosyayı açma: `src/lib/backupFile.ts`, `src/app/open.tsx`; dosya adresi uygulamaya `src/app/+native-intent.tsx` üzerinden gelir, hangi dosyaların uygulamayla açılacağı `app.json` içindedir (`intentFilters`, `CFBundleDocumentTypes`). Uzantı `.koyun`, çünkü iPhone `.json` dosyasını uygulamada açmak yerine ham yazı olarak gösteriyor
 - Diller: `src/lib/i18n/` (`tr.ts` kaynak; diğer diller TypeScript ile denetlenir, eksik anahtar derleme hatası verir); iOS kamera izni metinleri `locales/`
 - Tema: `src/lib/theme.ts`, renk paletleri `src/lib/themes.ts` (`scripts/generate-themes.mjs` ile Material renk algoritmasından üretilir)
 - Uygulama ikonu: `scripts/generate-icon.mjs`

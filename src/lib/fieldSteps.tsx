@@ -1,9 +1,9 @@
-import { Text } from 'react-native';
-import { BigButton, BigChoice, BigInput, Chips, DateContinue, DateStepBody, type StepDef } from '../components/Wizard';
-import { addDays, addMonths, GESTATION_DAYS, todayISO, type AnimalInput } from './db';
-import { formatDate } from './format';
+import { BigChoice, BigInput, DateStepBody, PickOrType, type StepDef } from '../components/Wizard';
+import { MotherPicker } from '../components/MotherPicker';
+import { addDays, addMonths, GESTATION_DAYS, todayISO, type AnimalInput, type Ewe } from './db';
+import { formatAge, formatDate } from './format';
 import { list, t } from './i18n';
-import { T, palette, type Accent } from './theme';
+import { palette, T, type Accent } from './theme';
 
 /**
  * One step per animal field. The register flow strings several together; the
@@ -26,7 +26,7 @@ export function fieldStep(
   field: FieldKey,
   d: AnimalInput,
   set: Set,
-  opts: { breeds?: string[]; editing?: boolean } = {},
+  opts: { breeds?: string[]; ewes?: Ewe[]; editing?: boolean } = {},
 ): StepDef {
   const skip = !opts.editing;
   const C = palette();
@@ -37,6 +37,7 @@ export function fieldStep(
         title: t('field.sexTitle'),
         render: ({ next }) => (
           <BigChoice
+            columns={2}
             value={opts.editing ? d.sex : null}
             onPick={(sex) => {
               set({ sex });
@@ -55,7 +56,9 @@ export function fieldStep(
         key: 'birth_date',
         title: t('field.birthTitle'),
         hint: t('field.birthHint'),
+        answer: d.birth_date && `${formatDate(d.birth_date)} · ${formatAge(d.birth_date)}`,
         skip,
+        onSkip: () => set({ birth_date: null }),
         render: ({ next }) => (
           <DateStepBody
             value={d.birth_date}
@@ -74,86 +77,78 @@ export function fieldStep(
             }}
           />
         ),
-        footer: ({ next }) => <DateContinue value={d.birth_date} onPress={next} />,
+        action: { ready: !!d.birth_date },
       };
 
-    case 'mating_date': {
-      const expected = d.mating_date ? addDays(d.mating_date, GESTATION_DAYS) : null;
+    case 'mating_date':
       return {
         key: 'mating_date',
         title: t('field.matingTitle'),
         hint: t('field.matingHint'),
+        answer: d.mating_date && t('field.expected', { date: formatDate(addDays(d.mating_date, GESTATION_DAYS)) }),
         skip,
+        onSkip: () => set({ mating_date: null }),
         render: ({ next }) => (
-          <>
-            <DateStepBody
-              value={d.mating_date}
-              max={todayISO()}
-              quick={[
-                { label: t('common.today'), iso: todayISO() },
-                { label: t('common.yesterday'), iso: ago(1) },
-                { label: t('common.weekAgo'), iso: ago(7) },
-                { label: t('common.monthAgo'), iso: ago(30) },
-              ]}
-              onChange={(iso, advance) => {
-                set({ mating_date: iso });
-                if (advance) setTimeout(next, 150);
-              }}
-            />
-            {expected && (
-              <Text style={{ ...T.titleMedium, fontWeight: '700', color: C.primary, textAlign: 'center' }}>
-                {t('field.expected', { date: formatDate(expected) })}
-              </Text>
-            )}
-          </>
+          <DateStepBody
+            value={d.mating_date}
+            max={todayISO()}
+            quick={[
+              { label: t('common.today'), iso: todayISO() },
+              { label: t('common.yesterday'), iso: ago(1) },
+              { label: t('common.weekAgo'), iso: ago(7) },
+              { label: t('common.monthAgo'), iso: ago(30) },
+            ]}
+            onChange={(iso, advance) => {
+              set({ mating_date: iso });
+              if (advance) setTimeout(next, 150);
+            }}
+          />
         ),
-        footer: ({ next }) => <DateContinue value={d.mating_date} onPress={next} />,
+        action: { ready: !!d.mating_date },
       };
-    }
 
     case 'breed':
       return {
         key: 'breed',
         title: t('field.breedTitle'),
+        hint: t('field.breedHint'),
         skip,
         onSkip: () => set({ breed: null }),
-        render: () => (
-          <>
-            <BigInput
-              value={d.breed ?? ''}
-              onChangeText={(v) => set({ breed: v })}
-              placeholder={t('field.breedPlaceholder')}
-              autoFocus={false}
-              autoCapitalize="words"
-            />
-            <Chips
-              items={[...(opts.breeds ?? []), ...commonBreeds().filter((b) => !opts.breeds?.includes(b))].slice(0, 10)}
-              value={d.breed ?? undefined}
-              onPick={(breed) => set({ breed })}
-            />
-          </>
+        render: ({ next }) => (
+          <PickOrType
+            items={[...new Set([...(opts.breeds ?? []), ...commonBreeds()])].slice(0, 10)}
+            value={d.breed}
+            placeholder={t('field.breedPlaceholder')}
+            onType={(breed) => set({ breed })}
+            onPick={(breed) => {
+              set({ breed });
+              setTimeout(next, 150);
+            }}
+          />
         ),
-        footer: ({ next }) => <BigButton title={t('common.continue')} disabled={!d.breed?.trim()} onPress={next} />,
+        action: { ready: !!d.breed?.trim() },
       };
 
     case 'mother_tag':
       return {
         key: 'mother_tag',
         title: t('field.motherTitle'),
+        hint: t('field.motherHint'),
         skip,
         onSkip: () => set({ mother_tag: null }),
         render: ({ next }) => (
-          <BigInput
+          <MotherPicker
             value={d.mother_tag ?? ''}
-            onChangeText={(v) => set({ mother_tag: v })}
-            placeholder={t('field.motherPlaceholder')}
-            keyboardType="number-pad"
-            returnKeyType="next"
-            onSubmitEditing={() => d.mother_tag?.trim() && next()}
-            style={{ ...T.displaySmall, fontWeight: '400', textAlign: 'center', fontVariant: ['tabular-nums'] }}
+            ewes={(opts.ewes ?? []).filter((e) => e.tag !== d.tag)}
+            onType={(mother_tag) => set({ mother_tag })}
+            onPick={(mother_tag) => {
+              set({ mother_tag });
+              setTimeout(next, 150);
+            }}
+            onSubmit={() => d.mother_tag?.trim() && next()}
           />
         ),
-        footer: ({ next }) => <BigButton title={t('common.continue')} disabled={!d.mother_tag?.trim()} onPress={next} />,
+        action: { ready: !!d.mother_tag?.trim() },
       };
 
     case 'notes':
@@ -172,9 +167,7 @@ export function fieldStep(
             style={{ minHeight: 140, ...T.titleLarge, fontWeight: '500', paddingTop: 16, textAlignVertical: 'top' }}
           />
         ),
-        footer: ({ next }) => (
-          <BigButton title={opts.editing ? t('common.save') : t('field.finishSave')} disabled={!d.notes?.trim()} onPress={next} />
-        ),
+        action: { ready: !!d.notes?.trim(), title: t('field.finishSave') },
       };
 
     case 'status':
@@ -210,7 +203,7 @@ export function fieldStep(
             style={{ ...T.displayMedium, fontWeight: '400', textAlign: 'center', fontVariant: ['tabular-nums'] }}
           />
         ),
-        footer: ({ next }) => <BigButton title={t('common.save')} disabled={!d.tag} onPress={next} />,
+        action: { ready: !!d.tag },
       };
   }
 }

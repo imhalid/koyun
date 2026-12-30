@@ -57,7 +57,24 @@ export default function HerdScreen() {
 
   return (
     <View style={s.root}>
-      <LargeTitle title={t('tabs.herd')} />
+      <LargeTitle
+        title={t('tabs.herd')}
+        right={
+          rows.length > 0 && (
+            <Press
+              onPress={() => router.push('/send')}
+              haptic="light"
+              radius={24}
+              pressedRadius={14}
+              scaleTo={0.9}
+              style={s.send}
+              accessibilityLabel={t('send.title')}
+            >
+              <Ionicons name="qr-code-outline" size={22} color={C.onSecondaryContainer} />
+            </Press>
+          )
+        }
+      />
       <View style={s.top}>
         <View style={s.search}>
           <Ionicons name="search" size={22} color={C.sub} />
@@ -154,6 +171,7 @@ export default function HerdScreen() {
 
 const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.bg, ...CONTENT },
+  send: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: c.secondaryContainer },
   top: { paddingBottom: 12, gap: 12 },
   search: {
     marginHorizontal: 16,

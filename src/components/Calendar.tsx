@@ -212,9 +212,10 @@ const useStyles = makeStyles((c) => ({
   titleText: { ...T.titleMedium, fontWeight: '700', color: c.onSecondaryContainer },
   row: { flexDirection: 'row' },
   dow: { flex: 1, textAlign: 'center', ...T.labelMedium, fontWeight: '700', color: c.sub, paddingVertical: 6 },
-  cell: { flex: 1, aspectRatio: 1, margin: 2 },
+  // every cell has the border, so the one around today does not push its week aside
+  cell: { flex: 1, aspectRatio: 1, margin: 2, borderWidth: 2, borderColor: 'transparent' },
   day: { alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
-  today: { borderWidth: 2, borderColor: c.primary },
+  today: { borderColor: c.primary },
   sel: { backgroundColor: c.primary },
   dayText: { ...T.bodyLarge, fontWeight: '600', color: c.text, fontVariant: ['tabular-nums'] },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 4 },

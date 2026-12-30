@@ -14,6 +14,8 @@ export type Animal = {
   status: Status;
   notes: string | null;
   created_at: string;
+  /** UTC time of the last edit; null on records last saved before schema 3 */
+  updated_at: string | null;
 };
 
 export type Vaccine = {
@@ -34,17 +36,22 @@ export type Birth = {
   notes: string | null;
 };
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 export async function migrate(db: SQLiteDatabase) {
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   const version = row?.user_version ?? 0;
   if (version >= SCHEMA_VERSION) return;
-  if (version < 1) await db.execAsync(CREATE_TABLES);
-  // 1 -> 2: doses added with "Aşı ekle" used to leave the older reminder overdue
-  if (version < 2) await db.execAsync(`UPDATE vaccines SET done_next = 1 WHERE done_next = 0 AND ${HAS_LATER_DOSE}`);
-  await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+  // all or nothing, so an update cut short simply runs again
+  await db.withTransactionAsync(async () => {
+    if (version < 1) await db.execAsync(CREATE_TABLES);
+    // 1 -> 2: doses added with "Aşı ekle" used to leave the older reminder overdue
+    if (version < 2) await db.execAsync(`UPDATE vaccines SET done_next = 1 WHERE done_next = 0 AND ${HAS_LATER_DOSE}`);
+    // 2 -> 3: tells which phone has the newer version of an animal when records are merged
+    if (version < 3) await db.execAsync('ALTER TABLE animals ADD COLUMN updated_at TEXT');
+    await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+  });
 }
 
 const CREATE_TABLES = `
@@ -109,7 +116,19 @@ export async function getAllTags(db: SQLiteDatabase) {
   return rows.map((r) => r.tag);
 }
 
-export type AnimalInput = Omit<Animal, 'id' | 'created_at'>;
+/** What the mother picker shows of a ewe. */
+export type Ewe = Pick<Animal, 'tag' | 'breed' | 'birth_date' | 'status'>;
+
+/** Every ewe: those still in the herd first, and lambs too young to have a lamb last. */
+export function listEwes(db: SQLiteDatabase) {
+  return db.getAllAsync<Ewe>(
+    `SELECT tag, breed, birth_date, status FROM animals WHERE sex = 'F'
+     ORDER BY COALESCE(birth_date, '') > ?, status = 'active' DESC, CAST(tag AS INTEGER), tag`,
+    addMonths(todayISO(), -10),
+  );
+}
+
+export type AnimalInput = Omit<Animal, 'id' | 'created_at' | 'updated_at'>;
 
 export async function saveAnimal(db: SQLiteDatabase, a: AnimalInput, id?: number) {
   const params = [
@@ -121,17 +140,18 @@ export async function saveAnimal(db: SQLiteDatabase, a: AnimalInput, id?: number
     a.mating_date,
     a.status,
     a.notes,
+    new Date().toISOString(),
   ];
   if (id) {
     await db.runAsync(
-      `UPDATE animals SET tag=?, sex=?, breed=?, birth_date=?, mother_tag=?, mating_date=?, status=?, notes=? WHERE id=?`,
+      `UPDATE animals SET tag=?, sex=?, breed=?, birth_date=?, mother_tag=?, mating_date=?, status=?, notes=?, updated_at=? WHERE id=?`,
       ...params,
       id,
     );
     return id;
   }
   const r = await db.runAsync(
-    `INSERT INTO animals (tag, sex, breed, birth_date, mother_tag, mating_date, status, notes) VALUES (?,?,?,?,?,?,?,?)`,
+    `INSERT INTO animals (tag, sex, breed, birth_date, mother_tag, mating_date, status, notes, updated_at) VALUES (?,?,?,?,?,?,?,?,?)`,
     ...params,
   );
   return r.lastInsertRowId;
@@ -172,6 +192,14 @@ function syncDoses(db: SQLiteDatabase, animalId: number, name: string) {
     `UPDATE vaccines SET done_next = ${HAS_LATER_DOSE} WHERE animal_id = ? AND name = ?`,
     animalId,
     name,
+  );
+}
+
+/** Closes reminders that a later dose has made obsolete; never reopens one. */
+export function closeOldDoses(db: SQLiteDatabase, animalId: number) {
+  return db.runAsync(
+    `UPDATE vaccines SET done_next = 1 WHERE done_next = 0 AND animal_id = ? AND ${HAS_LATER_DOSE}`,
+    animalId,
   );
 }
 

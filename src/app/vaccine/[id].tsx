@@ -2,19 +2,10 @@ import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
-import {
-  BigButton,
-  BigChoice,
-  BigInput,
-  DateContinue,
-  DateStepBody,
-  Wizard,
-  type StepDef,
-} from '../../components/Wizard';
+import { BigChoice, DateStepBody, PickOrType, Wizard, type StepDef } from '../../components/Wizard';
 import { addDays, addVaccine, todayISO, vaccineNames } from '../../lib/db';
 import { formatDate } from '../../lib/format';
 import { useI18n } from '../../lib/i18n';
-import { T } from '../../lib/theme';
 
 const REPEATS = [
   { value: '30', label: 'vaccine.in1m', days: 30 },
@@ -23,8 +14,7 @@ const REPEATS = [
   { value: '365', label: 'vaccine.in1y', days: 365 },
 ] as const;
 
-/** `typed`: what is in the text field; empty when a listed name was picked */
-type V = { name: string; typed: string; date: string; next_due: string | null; repeat: string | null };
+type V = { name: string; date: string; next_due: string | null; repeat: string | null };
 
 export default function AddVaccineScreen() {
   const db = useSQLiteContext();
@@ -36,7 +26,7 @@ export default function AddVaccineScreen() {
   const COMMON = list('vaccine.common');
   const [used, setUsed] = useState<string[]>([]);
   const names = [...used, ...COMMON.filter((c) => !used.includes(c))].slice(0, 10);
-  const [v, setV] = useState<V>({ name: '', typed: '', date: todayISO(), next_due: null, repeat: null });
+  const [v, setV] = useState<V>({ name: '', date: todayISO(), next_due: null, repeat: null });
   const latest = useRef(v);
   const set = (patch: Partial<V>) => {
     latest.current = { ...latest.current, ...patch };
@@ -52,31 +42,23 @@ export default function AddVaccineScreen() {
       key: 'name',
       title: t('vaccine.whichTitle'),
       render: ({ next }) => (
-        <>
-          <BigChoice
-            columns={2}
-            options={names.map((n) => ({ value: n, label: n }))}
-            onPick={(name) => {
-              set({ name, typed: '' });
-              next();
-            }}
-          />
-          <BigInput
-            value={v.typed}
-            onChangeText={(typed) => set({ name: typed, typed })}
-            placeholder={t('vaccine.otherPlaceholder')}
-            autoFocus={false}
-            style={{ ...T.titleLarge, fontWeight: '400', marginTop: 8 }}
-          />
-        </>
+        <PickOrType
+          items={names}
+          value={v.name}
+          placeholder={t('vaccine.otherPlaceholder')}
+          onType={(name) => set({ name })}
+          onPick={(name) => {
+            set({ name });
+            setTimeout(next, 150);
+          }}
+        />
       ),
-      footer: ({ next }) =>
-        v.typed.trim() ? <BigButton title={t('common.continue')} onPress={next} /> : null,
+      action: { ready: !!v.name.trim() },
     },
     {
       key: 'date',
       title: t('vaccine.whenTitle'),
-      hint: v.name,
+      answer: `${v.name.trim()} · ${formatDate(v.date)}`,
       render: ({ next }) => (
         <DateStepBody
           value={v.date}
@@ -92,7 +74,7 @@ export default function AddVaccineScreen() {
           }}
         />
       ),
-      footer: ({ next }) => <DateContinue value={v.date} onPress={next} />,
+      action: { ready: true },
     },
     {
       key: 'repeat',
@@ -123,7 +105,8 @@ export default function AddVaccineScreen() {
     {
       key: 'custom',
       title: t('vaccine.customTitle'),
-      hint: v.name,
+      hint: v.name.trim(),
+      answer: v.next_due && `${v.name.trim()} · ${formatDate(v.next_due)}`,
       render: () => (
         <DateStepBody
           value={v.next_due}
@@ -132,7 +115,7 @@ export default function AddVaccineScreen() {
           onChange={(next_due) => set({ next_due })}
         />
       ),
-      footer: ({ next }) => <DateContinue value={v.next_due} onPress={next} />,
+      action: { ready: !!v.next_due },
     },
   ];
 

@@ -6,6 +6,9 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { migrate } from '../lib/db';
 import { useTheme } from '../lib/theme';
 
+/** The herd stays underneath when a file starts the app on another screen. */
+export const unstable_settings = { anchor: '(tabs)' };
+
 // step flows draw their own top bar
 const flow = { headerShown: false, animation: 'slide_from_bottom', gestureEnabled: false } as const;
 
@@ -56,6 +59,8 @@ export default function RootLayout() {
           >
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="animal/[tag]" options={{ title: '' }} />
+            <Stack.Screen name="send" options={{ title: '' }} />
+            <Stack.Screen name="open" options={{ title: '' }} />
             <Stack.Screen name="register/[tag]" options={{ ...flow, animation: 'fade_from_bottom' }} />
             <Stack.Screen name="edit/[id]" options={flow} />
             <Stack.Screen name="vaccine/[id]" options={flow} />
